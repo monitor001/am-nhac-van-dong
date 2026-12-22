@@ -1,26 +1,37 @@
-"""Sinh 12 bài đồng dao đọc CHẬM và ĐỒNG THANH (hòa nhiều giọng VieNeu-TTS bằng ffmpeg)."""
+"""Sinh 12 bài đồng dao đúng chất ĐỒNG DAO VIỆT NAM:
+- Đọc chậm rãi từng câu ngắn, ngắt nghỉ đúng phách (0.35s giữa các câu).
+- Căn khớp độ dài từng câu của 3 giọng khác nhau (ngoc_huyen, ha_my, bao_trang) để đọc ĐỒNG THANH sát nhịp (không bị lệch/vang bè).
+- Lồng tiếng phách tre gõ nhịp đồng dao nhẹ nhàng ở nền (88 BPM).
+"""
 import json
+import math
 import shutil
+import struct
 import subprocess
 import tempfile
 import urllib.request
+import wave
 from pathlib import Path
 
 BASE = "http://127.0.0.1:8080"
 FFMPEG = shutil.which("ffmpeg")
+FFPROBE = shutil.which("ffprobe")
 ROOT = Path(__file__).resolve().parent.parent
-TEXTS = ROOT / ".tmp-audio" / "tts-texts.json"
+DATA_JS = ROOT / "src" / "data.js"
 OUT = ROOT / "assets" / "audio"
 
+VOICES = ["ngoc_huyen", "ha_my", "bao_trang"]
+SR = 24000
 
-def list_voices():
-    with urllib.request.urlopen(f"{BASE}/v1/voices", timeout=30) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    if isinstance(data, dict) and "voices" in data:
-        return [v["id"] if isinstance(v, dict) else v for v in data["voices"]]
-    if isinstance(data, list):
-        return [v["id"] if isinstance(v, dict) else v for v in data]
-    return []
+
+def load_rhymes_from_js():
+    """Đọc danh sách 12 bài đồng dao (giữ nguyên xuống dòng từng câu) qua node."""
+    script = (
+        f"import {{ FOLK_RHYMES }} from '{DATA_JS.as_uri()}';"
+        "console.log(JSON.stringify(FOLK_RHYMES));"
+    )
+    out = subprocess.check_output(["node", "--input-type=module", "-e", script], text=True, encoding="utf-8")
+    return json.loads(out)
 
 
 def synth_wav(text: str, voice: str) -> bytes:
@@ -30,58 +41,138 @@ def synth_wav(text: str, voice: str) -> bytes:
         return resp.read()
 
 
-def make_slow_chorus(wavs: list[bytes], dest: Path) -> None:
-    """Chậm lại (0.78x) + hòa 3 giọng đồng thanh (offset nhẹ 0ms / 38ms / 75ms) -> MP3 mono 24kHz."""
-    with tempfile.TemporaryDirectory() as td:
-        paths = []
-        for idx, data in enumerate(wavs):
-            p = Path(td) / f"v{idx}.wav"
-            p.write_bytes(data)
-            paths.append(str(p))
+def trim_wav(raw: bytes, dst: Path) -> float:
+    """Cắt khoảng lặng đầu/cuối, chuẩn hóa 24kHz mono và trả về độ dài (giây)."""
+    tmp_in = dst.with_suffix(".in.wav")
+    tmp_in.write_bytes(raw)
+    subprocess.run(
+        [
+            FFMPEG, "-y", "-loglevel", "error", "-i", str(tmp_in),
+            "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse",
+            "-ar", str(SR), "-ac", "1", str(dst),
+        ],
+        check=True,
+    )
+    tmp_in.unlink(missing_ok=True)
+    with wave.open(str(dst), "rb") as w:
+        return w.getnframes() / float(w.getframerate())
 
-        # Lọc khoảng lặng đầu, làm chậm 0.78x, tạo hiệu ứng đồng thanh tự nhiên nhiều người cùng đọc
-        fc = (
-            "[0:a]silenceremove=start_periods=1:start_threshold=-45dB,atempo=0.78,volume=0.52[a0];"
-            "[1:a]silenceremove=start_periods=1:start_threshold=-45dB,atempo=0.78,adelay=38|38,volume=0.45[a1];"
-            "[2:a]silenceremove=start_periods=1:start_threshold=-45dB,atempo=0.78,adelay=72|72,volume=0.42[a2];"
-            "[a0][a1][a2]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-            "acompressor=threshold=-16dB:ratio=3:attack=10:release=120,alimiter=limit=0.95[out]"
-        )
-        tmp = dest.with_suffix(".tmp.mp3")
-        cmd = [
+
+def make_phach_track(duration_sec: float, dst: Path, bpm: float = 88.0) -> None:
+    """Tạo tiếng phách tre gõ nhịp đồng dao ấm và nhẹ (không lấn giọng đọc)."""
+    total = int(duration_sec * SR)
+    beat_samples = int((60.0 / bpm) * SR)
+    buf = [0.0] * total
+    click_len = int(0.032 * SR)
+
+    pos = int(0.08 * SR)
+    beat_idx = 0
+    while pos + click_len < total:
+        # Phách mạnh (trầm ấm hơn) - phách nhẹ xen kẽ
+        freq = 920.0 if (beat_idx % 2 == 0) else 1240.0
+        amp = 0.14 if (beat_idx % 2 == 0) else 0.09
+        for i in range(click_len):
+            t = i / SR
+            env = math.exp(-t * 95.0)
+            s = amp * env * (math.sin(2 * math.pi * freq * t) + 0.35 * math.sin(2 * math.pi * freq * 2.1 * t))
+            buf[pos + i] += s
+        pos += beat_samples
+        beat_idx += 1
+
+    with wave.open(str(dst), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        frames = b"".join(struct.pack("<h", max(-32767, min(32767, int(x * 32767)))) for x in buf)
+        w.writeframes(frames)
+
+
+def synth_unison_line(text: str, td: Path, line_idx: int) -> Path:
+    """Sinh 1 câu đồng dao bằng 3 giọng khác nhau, căn khớp đúng độ dài & đọc chậm 0.84x."""
+    trimmed = []
+    durs = []
+    for vi, v in enumerate(VOICES):
+        p = td / f"l{line_idx}_v{vi}.wav"
+        d = trim_wav(synth_wav(text, v), p)
+        trimmed.append(p)
+        durs.append(max(0.25, d))
+
+    # Độ dài mục tiêu = độ dài giọng 0 chậm lại 0.84x
+    target_dur = durs[0] / 0.84
+
+    filters = []
+    for vi in range(3):
+        ratio = durs[vi] / target_dur
+        ratio = max(0.65, min(1.35, ratio))
+        delay_ms = [0, 8, 15][vi]
+        vol = [0.46, 0.36, 0.34][vi]
+        filters.append(f"[{vi}:a]atempo={ratio:.4f},adelay={delay_ms}|{delay_ms},volume={vol}[a{vi}]")
+
+    fc = (
+        ";".join(filters)
+        + ";[a0][a1][a2]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
+        + "apad=pad_dur=0.34[out]"
+    )
+    out_wav = td / f"line_{line_idx:02d}.wav"
+    subprocess.run(
+        [
             FFMPEG, "-y", "-loglevel", "error",
-            "-i", paths[0], "-i", paths[1], "-i", paths[2],
-            "-filter_complex", fc,
-            "-map", "[out]",
-            "-codec:a", "libmp3lame", "-b:a", "48k", "-ar", "24000", "-ac", "1",
-            str(tmp),
-        ]
-        subprocess.run(cmd, check=True)
-        tmp.replace(dest)
+            "-i", str(trimmed[0]), "-i", str(trimmed[1]), "-i", str(trimmed[2]),
+            "-filter_complex", fc, "-map", "[out]",
+            "-ar", str(SR), "-ac", "1", str(out_wav),
+        ],
+        check=True,
+    )
+    return out_wav
+
+
+def build_rhyme(rhyme: dict) -> None:
+    lines = [rhyme["title"]] + [ln.strip() for ln in rhyme["lines"].split("\n") if ln.strip()]
+    dest = OUT / f"rhyme-{rhyme['id']}.mp3"
+
+    with tempfile.TemporaryDirectory() as td_str:
+        td = Path(td_str)
+        line_wavs = [synth_unison_line(ln, td, i) for i, ln in enumerate(lines)]
+
+        # Ghép tất cả các câu theo thứ tự
+        list_file = td / "concat.txt"
+        list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in line_wavs), encoding="utf-8")
+        voice_full = td / "voice_full.wav"
+        subprocess.run(
+            [FFMPEG, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(voice_full)],
+            check=True,
+        )
+
+        with wave.open(str(voice_full), "rb") as w:
+            total_dur = w.getnframes() / float(w.getframerate())
+
+        # Tạo tiếng phách tre gõ nhịp đều chạy nền
+        phach_wav = td / "phach.wav"
+        make_phach_track(total_dur, phach_wav, bpm=88.0)
+
+        tmp_mp3 = dest.with_suffix(".tmp.mp3")
+        subprocess.run(
+            [
+                FFMPEG, "-y", "-loglevel", "error",
+                "-i", str(voice_full), "-i", str(phach_wav),
+                "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,acompressor=threshold=-16dB:ratio=2.5:attack=10:release=100,alimiter=limit=0.95[out]",
+                "-map", "[out]",
+                "-codec:a", "libmp3lame", "-b:a", "48k", "-ar", str(SR), "-ac", "1",
+                str(tmp_mp3),
+            ],
+            check=True,
+        )
+        tmp_mp3.replace(dest)
 
 
 def main():
-    voices = list_voices()
-    print("Available voices:", voices[:12], flush=True)
-    # Chọn 3 giọng tiếng Việt êm, vui để tạo đồng thanh
-    preferred = ["ngoc_huyen", "ngoc_linh", "binh", "tuyen", "ly", "doan", "vinh"]
-    picked = [v for v in preferred if v in voices][:3]
-    while len(picked) < 3:
-        picked.append(voices[len(picked) % len(voices)] if voices else "ngoc_huyen")
-    print("Chorus voices:", picked, flush=True)
-
-    items = json.loads(TEXTS.read_text(encoding="utf-8"))
-    rhymes = [i for i in items if i["key"].startswith("rhyme-")]
-    print(f"Generating {len(rhymes)} slow unison-chorus folk rhymes...", flush=True)
-
+    rhymes = load_rhymes_from_js()
+    print(f"Generating {len(rhymes)} rhythmic unison đồng dao with {VOICES} + bamboo phách...", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    for idx, item in enumerate(rhymes, 1):
-        # Thêm dấu chấm ngắt câu giữa các dòng để đọc rõ nhịp đồng dao
-        text = item["text"].replace(", ", ". ")
-        wavs = [synth_wav(text, v) for v in picked]
-        make_slow_chorus(wavs, OUT / f"{item['key']}.mp3")
-        print(f"{idx}/{len(rhymes)} {item['key']} OK", flush=True)
-    print("ALL_CHORUS_DONE", flush=True)
+    for i, r in enumerate(rhymes, 1):
+        build_rhyme(r)
+        print(f"{i}/{len(rhymes)} rhyme-{r['id']}.mp3 OK", flush=True)
+    print("ALL_DONG_DAO_DONE", flush=True)
 
 
 if __name__ == "__main__":
