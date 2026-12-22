@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Âm Nhạc, Đồng Dao &amp; Vận Động — Cho Bé Mầm Non</title>
+  <meta name="description" content="Đàn cầu vồng 8 nốt, 12 bài đồng dao Việt Nam có giọng VieNeu-TTS và 8 bài vận động Yoga động vật cho trẻ mầm non." />
+  <meta name="theme-color" content="#ec4899" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🎵</span>
+      <div>
+        <div class="brand-title">Âm Nhạc &amp; Vận Động</div>
+        <div class="brand-sub">Đàn cầu vồng · Đồng dao · Yoga động vật</div>
+      </div>
+    </div>
+    <div class="stat-pill" title="Tiến độ hoàn thành">
+      <span aria-hidden="true">🏆</span>
+      <span id="topProgress">0/20</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="Chọn hoạt động">
+      <button class="tab-btn active" data-tab="piano" role="tab" aria-selected="true" type="button">🎹 Đàn Cầu Vồng</button>
+      <button class="tab-btn" data-tab="rhymes" role="tab" aria-selected="false" type="button">🏮 12 Đồng Dao VN</button>
+      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 8 Bài Vận Động</button>
+    </nav>
+
+    <!-- TAB 1: ĐÀN CẦU VỒNG & NHẠC CỤ -->
+    <section class="panel" id="panelPiano">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🎹 Phòng Nhạc Cầu Vồng</h2>
+            <p>Bé chạm vào các phím đàn đầy màu sắc hoặc chọn một bài hát mẫu để đánh theo phím phát sáng nhé!</p>
+          </div>
+          <div class="song-picks" id="songPicks"></div>
+        </div>
+
+        <div class="guide-banner" id="pianoGuide">✨ Chạm phím bất kỳ để tạo giai điệu vui tai!</div>
+
+        <div class="xylophone" id="xylophone"></div>
+
+        <div class="percussion-row">
+          <button class="drum-btn" data-drum="kick" type="button">🥁 Trống cái</button>
+          <button class="drum-btn" data-drum="shaker" type="button">🪇 Lục lạc</button>
+          <button class="drum-btn" data-drum="bell" type="button">🔔 Chuông leng keng</button>
+          <button class="drum-btn" data-drum="clap" type="button">👏 Vỗ tay nhịp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 12 ĐỒNG DAO VIỆT NAM -->
+    <section class="panel" id="panelRhymes" hidden>
+      <div class="rhyme-grid" id="rhymeGrid"></div>
+    </section>
+
+    <!-- TAB 3: 8 BÀI VẬN ĐỘNG & YOGA ĐỘNG VẬT -->
+    <section class="panel" id="panelYoga" hidden>
+      <div class="yoga-stage" id="yogaStage" hidden>
+        <div class="yoga-stage-head">
+          <button class="btn-back" id="btnCloseYoga" type="button">← Danh sách bài tập</button>
+          <h3 id="yogaTitle">Tên bài tập</h3>
+          <span class="yoga-timer" id="yogaTimer">15s</span>
+        </div>
+        <div class="yoga-visual" id="yogaVisual"></div>
+        <p class="yoga-guide" id="yogaGuide"></p>
+        <div class="yoga-actions">
+          <button class="btn-main" id="btnSpeakYoga" type="button">🔊 Nghe hướng dẫn</button>
+          <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu tập 15 giây</button>
+        </div>
+      </div>
+      <div class="yoga-grid" id="yogaGrid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
