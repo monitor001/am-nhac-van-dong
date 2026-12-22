@@ -132,7 +132,7 @@ const state = {
   songId: 'star',
   songStep: 0,
   timbre: 'triangle',
-  rhymeRate: 0.5,
+  rhymeRate: 0.75,
   autoPlaying: false,
   autoPlayTimer: null,
   activeYoga: null,
@@ -393,7 +393,7 @@ function bindEvents() {
 
   $$('[data-rhyme-rate]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.rhymeRate = Number(btn.dataset.rhymeRate) || 0.5;
+      state.rhymeRate = Number(btn.dataset.rhymeRate) || 0.75;
       $$('[data-rhyme-rate]').forEach((b) => b.classList.toggle('active', b === btn));
       if (voiceEl) voiceEl.playbackRate = state.rhymeRate;
       showToast(`🐢 Tốc độ đồng dao: ${state.rhymeRate}x`);
