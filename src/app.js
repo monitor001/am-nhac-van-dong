@@ -92,7 +92,7 @@ function speakAudio(key, fallbackText, onEnd) {
     if (onEnd) u.onend = onEnd;
     window.speechSynthesis.speak(u);
   };
-  const el = new Audio(`./assets/audio/${key}.mp3`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=3`);
   voiceEl = el;
   el.onended = () => { voiceEl = null; if (onEnd) onEnd(); };
   el.onerror = () => { voiceEl = null; fallback(); };

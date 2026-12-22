@@ -58,24 +58,30 @@ def trim_wav(raw: bytes, dst: Path) -> float:
         return w.getnframes() / float(w.getframerate())
 
 
-def make_phach_track(duration_sec: float, dst: Path, bpm: float = 88.0) -> None:
-    """Tạo tiếng phách tre gõ nhịp đồng dao ấm và nhẹ (không lấn giọng đọc)."""
+def make_phach_track(duration_sec: float, dst: Path, bpm: float = 92.0) -> None:
+    """Tạo tiếng phách tre + trống con gõ nhịp đồng dao rõ ràng, vui tai (phách mạnh - phách nhẹ)."""
     total = int(duration_sec * SR)
     beat_samples = int((60.0 / bpm) * SR)
     buf = [0.0] * total
-    click_len = int(0.032 * SR)
+    click_len = int(0.065 * SR)
 
-    pos = int(0.08 * SR)
+    pos = int(0.05 * SR)
     beat_idx = 0
     while pos + click_len < total:
-        # Phách mạnh (trầm ấm hơn) - phách nhẹ xen kẽ
-        freq = 920.0 if (beat_idx % 2 == 0) else 1240.0
-        amp = 0.14 if (beat_idx % 2 == 0) else 0.09
+        strong = (beat_idx % 2 == 0)
+        freq = 780.0 if strong else 1180.0
+        amp = 0.42 if strong else 0.28
         for i in range(click_len):
             t = i / SR
-            env = math.exp(-t * 95.0)
-            s = amp * env * (math.sin(2 * math.pi * freq * t) + 0.35 * math.sin(2 * math.pi * freq * 2.1 * t))
-            buf[pos + i] += s
+            env = math.exp(-t * 48.0)
+            # Tiếng gỗ phách tre vang ấm + nhịp trống con nhẹ ở phách mạnh
+            wood = (
+                math.sin(2 * math.pi * freq * t)
+                + 0.45 * math.sin(2 * math.pi * freq * 1.95 * t)
+                + 0.2 * math.sin(2 * math.pi * freq * 3.1 * t)
+            )
+            drum = (0.35 * math.exp(-t * 32.0) * math.sin(2 * math.pi * 165.0 * t)) if strong else 0.0
+            buf[pos + i] += amp * env * wood + drum
         pos += beat_samples
         beat_idx += 1
 
