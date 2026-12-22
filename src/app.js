@@ -1,11 +1,13 @@
-import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES } from './data.js';
+import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES } from './data.js?v=6';
 
 const STORAGE_KEY = 'am-nhac-van-dong-v1';
+const VALID_DONE_IDS = new Set([...FOLK_RHYMES, ...YOGA_POSES].map((x) => x.id));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
 let audioCtx = null;
 let voiceEl = null;
+let voiceToken = 0;
 
 function ensureCtx() {
   if (!audioCtx) {
@@ -73,7 +75,10 @@ function playDrum(kind) {
 }
 
 function stopVoice() {
+  voiceToken += 1;
   if (voiceEl) {
+    voiceEl.onended = null;
+    voiceEl.onerror = null;
     try { voiceEl.pause(); voiceEl.currentTime = 0; } catch { /* ignore */ }
     voiceEl = null;
   }
@@ -84,21 +89,42 @@ function stopVoice() {
 
 function speakAudio(key, fallbackText, onEnd, rate = 1.0) {
   stopVoice();
+  const token = voiceToken;
+  let fellBack = false;
   const fallback = () => {
+    if (fellBack || token !== voiceToken) return;
+    fellBack = true;
     if (!('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(fallbackText);
     u.lang = 'vi-VN';
     u.rate = rate;
-    if (onEnd) u.onend = onEnd;
+    if (onEnd) {
+      u.onend = () => {
+        if (token === voiceToken) onEnd();
+      };
+    }
     window.speechSynthesis.speak(u);
   };
   const el = new Audio(`./assets/audio/${key}.mp3?v=6`);
+  el.defaultPlaybackRate = rate;
   el.playbackRate = rate;
   if ('preservesPitch' in el) el.preservesPitch = true;
   voiceEl = el;
-  el.onended = () => { voiceEl = null; if (onEnd) onEnd(); };
-  el.onerror = () => { voiceEl = null; fallback(); };
-  el.play().catch(() => { voiceEl = null; fallback(); });
+  el.onended = () => {
+    if (token !== voiceToken) return;
+    voiceEl = null;
+    if (onEnd) onEnd();
+  };
+  el.onerror = () => {
+    if (token !== voiceToken) return;
+    voiceEl = null;
+    fallback();
+  };
+  el.play().catch((err) => {
+    if (token !== voiceToken || err?.name === 'AbortError') return;
+    voiceEl = null;
+    fallback();
+  });
 }
 
 const state = {
@@ -148,13 +174,13 @@ function startSongAutoPlay() {
     if (state.songStep >= song.notes.length) {
       stopSongAutoPlay();
       state.songStep = 0;
-      renderPiano();
+      updatePianoUI();
       showToast(`🎵 Đã tự chơi xong bài ${song.name}!`);
       return;
     }
     const noteId = song.notes[state.songStep];
     const note = NOTES.find((n) => n.id === noteId);
-    renderPiano();
+    updatePianoUI();
     if (note) {
       playNote(note.freq, state.timbre);
       const keyEl = $(`.xylo-key[data-note="${note.id}"]`);
@@ -173,7 +199,8 @@ function startSongAutoPlay() {
 function loadDone() {
   try {
     const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    return Array.isArray(p?.completedIds) ? p.completedIds : [];
+    if (!Array.isArray(p?.completedIds)) return [];
+    return [...new Set(p.completedIds.filter((id) => VALID_DONE_IDS.has(id)))];
   } catch { return []; }
 }
 
@@ -198,18 +225,9 @@ function updateTopProgress() {
   $('#topProgress').textContent = `${state.doneIds.length}/${total}`;
 }
 
-function renderPiano() {
-  $('#songPicks').innerHTML = GUIDED_SONGS.map((s) =>
-    `<button class="song-chip ${s.id === state.songId ? 'active' : ''}" data-song="${s.id}" type="button">${s.name}</button>`
-  ).join('');
-
+function updatePianoUI() {
   $$('.song-chip', $('#songPicks')).forEach((btn) => {
-    btn.addEventListener('click', () => {
-      stopSongAutoPlay();
-      state.songId = btn.dataset.song;
-      state.songStep = 0;
-      renderPiano();
-    });
+    btn.classList.toggle('active', btn.dataset.song === state.songId);
   });
 
   const activeSong = GUIDED_SONGS.find((s) => s.id === state.songId);
@@ -222,8 +240,27 @@ function renderPiano() {
       : '✨ Chạm phím bất kỳ để tạo giai điệu vui tai!';
   }
 
+  $$('.xylo-key', $('#xylophone')).forEach((btn) => {
+    btn.classList.toggle('hint', expectedNote === btn.dataset.note);
+  });
+}
+
+function renderPiano() {
+  $('#songPicks').innerHTML = GUIDED_SONGS.map((s) =>
+    `<button class="song-chip" data-song="${s.id}" type="button">${s.name}</button>`
+  ).join('');
+
+  $$('.song-chip', $('#songPicks')).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopSongAutoPlay();
+      state.songId = btn.dataset.song;
+      state.songStep = 0;
+      updatePianoUI();
+    });
+  });
+
   $('#xylophone').innerHTML = NOTES.map((n) => `
-    <button class="xylo-key ${expectedNote === n.id ? 'hint' : ''}" data-note="${n.id}" style="background:${n.color};height:${n.h}px" type="button">
+    <button class="xylo-key" data-note="${n.id}" style="background:${n.color};height:${n.h}px${n.ink ? `;color:${n.ink}` : ''}" type="button">
       <span>${n.label}</span>
     </button>
   `).join('');
@@ -236,16 +273,20 @@ function renderPiano() {
       playNote(note.freq, state.timbre);
       btn.classList.add('hit');
       setTimeout(() => btn.classList.remove('hit'), 130);
+      const activeSong = GUIDED_SONGS.find((s) => s.id === state.songId);
+      const expectedNote = activeSong?.notes?.[state.songStep] || null;
       if (expectedNote && note.id === expectedNote) {
         state.songStep += 1;
         if (state.songStep >= activeSong.notes.length) {
           state.songStep = 0;
           showToast(`🎉 Hoan hô! Bé đánh xong bài ${activeSong.name}!`);
         }
-        renderPiano();
       }
+      updatePianoUI();
     });
   });
+
+  updatePianoUI();
 }
 
 function renderRhymes() {
@@ -287,12 +328,18 @@ function renderYogaGrid() {
       <div class="yoga-emoji">${y.emoji}</div>
       <h3>${y.title}</h3>
       <p style="color:var(--muted);font-size:0.9rem;">${y.short}</p>
-      <div style="font-weight:800;color:#16a34a;">${state.doneIds.includes(y.id) ? '⭐ Đã tập xong' : 'Bấm để tập cùng bé →'}</div>
+      <div style="font-weight:800;color:#15803d;">${state.doneIds.includes(y.id) ? '⭐ Đã tập xong' : 'Bấm để tập cùng bé →'}</div>
     </article>
   `).join('');
 
   $$('.yoga-card', $('#yogaGrid')).forEach((card) => {
     card.addEventListener('click', () => openYoga(card.dataset.yoga));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openYoga(card.dataset.yoga);
+      }
+    });
   });
 }
 
@@ -316,6 +363,7 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       stopVoice();
       stopSongAutoPlay();
+      updatePianoUI();
       clearInterval(state.yogaInterval);
       state.tab = btn.dataset.tab;
       $$('.tab-btn').forEach((b) => {
@@ -332,7 +380,7 @@ function bindEvents() {
   $('#btnAutoPlaySong').addEventListener('click', () => {
     if (state.autoPlaying) {
       stopSongAutoPlay();
-      renderPiano();
+      updatePianoUI();
     } else {
       startSongAutoPlay();
     }

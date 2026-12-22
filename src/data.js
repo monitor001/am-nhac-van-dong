@@ -2,10 +2,10 @@
 
 export const NOTES = [
   { id: 'C4', label: 'Đô', freq: 261.63, color: '#ef4444', h: 205 },
-  { id: 'D4', label: 'Rê', freq: 293.66, color: '#f97316', h: 192 },
-  { id: 'E4', label: 'Mi', freq: 329.63, color: '#eab308', h: 179 },
-  { id: 'F4', label: 'Fa', freq: 349.23, color: '#22c55e', h: 166 },
-  { id: 'G4', label: 'Sol', freq: 392.0, color: '#06b6d4', h: 153 },
+  { id: 'D4', label: 'Rê', freq: 293.66, color: '#f97316', ink: '#1e1b2e', h: 192 },
+  { id: 'E4', label: 'Mi', freq: 329.63, color: '#eab308', ink: '#1e1b2e', h: 179 },
+  { id: 'F4', label: 'Fa', freq: 349.23, color: '#22c55e', ink: '#1e1b2e', h: 166 },
+  { id: 'G4', label: 'Sol', freq: 392.0, color: '#06b6d4', ink: '#1e1b2e', h: 153 },
   { id: 'A4', label: 'La', freq: 440.0, color: '#3b82f6', h: 140 },
   { id: 'B4', label: 'Si', freq: 493.88, color: '#8b5cf6', h: 128 },
   { id: 'C5', label: 'Đố', freq: 523.25, color: '#ec4899', h: 116 },

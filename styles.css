@@ -35,6 +35,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .stat-pill {
   padding: 7px 14px; border-radius: 999px; background: #fef9c3;
   border: 2px solid #fde047; font-weight: 800; color: #a16207;
+  white-space: nowrap; flex-shrink: 0;
 }
 
 .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px 60px; }
@@ -45,8 +46,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border: 2px solid var(--border); font-weight: 800; font-size: 0.96rem; color: var(--muted);
 }
 .tab-btn.active {
-  background: linear-gradient(135deg, #f472b6, #ec4899); border-color: #db2777; color: #fff;
-  box-shadow: 0 8px 18px rgba(236, 72, 153, 0.28);
+  background: linear-gradient(135deg, #db2777, #be185d); border-color: #9d174d; color: #fff;
+  box-shadow: 0 8px 18px rgba(190, 24, 93, 0.28);
 }
 
 .card, .yoga-stage {
@@ -66,7 +67,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 7px 12px; border-radius: 999px; background: #fdf2f8; border: 1.5px solid #f9a8d4;
   font-weight: 800; font-size: 0.84rem; color: #9d174d;
 }
-.song-chip.active { background: #ec4899; color: #fff; border-color: #db2777; }
+.song-chip.active { background: #be185d; color: #fff; border-color: #9d174d; }
 
 .guide-banner {
   text-align: center; padding: 10px 14px; border-radius: 14px;
@@ -105,7 +106,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 7px 13px; border-radius: 999px; background: #fdf2f8;
   border: 1.5px solid #f9a8d4; font-weight: 800; font-size: 0.85rem; color: #9d174d;
 }
-.speed-pill.active { background: #ec4899; border-color: #db2777; color: #fff; }
+.speed-pill.active { background: #be185d; border-color: #9d174d; color: #fff; }
 
 .rhyme-grid, .yoga-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;
@@ -122,20 +123,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   white-space: pre-line; font-weight: 700; font-size: 0.96rem; line-height: 1.7; flex: 1;
 }
 .rhyme-tip { font-size: 0.84rem; color: var(--muted); }
-.rhyme-actions { display: flex; gap: 8px; }
+.rhyme-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .btn-main, .btn-green, .btn-back {
   padding: 10px 15px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
 }
-.btn-main { background: #ec4899; color: #fff; }
-.btn-green { background: #22c55e; color: #fff; }
+.btn-main { background: #be185d; color: #fff; }
+.btn-green { background: #15803d; color: #fff; }
 .btn-back { background: #f3f4f6; border: 1.5px solid #d1d5db; }
 
 .yoga-card { cursor: pointer; text-align: center; transition: transform 0.16s ease; }
 .yoga-card:hover { transform: translateY(-3px); border-color: #22c55e; }
 .yoga-emoji { font-size: 3rem; }
 .yoga-stage { margin-bottom: 16px; text-align: center; }
-.yoga-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.yoga-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .yoga-timer {
   padding: 6px 14px; border-radius: 999px; background: #dcfce7; color: #166534;
   font-weight: 800; font-size: 1.1rem;
@@ -146,12 +147,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .toast {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60;
+  max-width: calc(100vw - 32px); text-align: center;
   padding: 10px 18px; border-radius: 999px; background: #271b2e; color: #fde047; font-weight: 800;
 }
 
 @media (max-width: 700px) {
+  .container { padding: 14px 10px 48px; }
+  .card, .yoga-stage { padding: 12px; border-radius: 20px; }
   .tabs { grid-template-columns: 1fr; }
   .percussion-row { grid-template-columns: repeat(2, 1fr); }
   .xylophone { gap: 4px; }
   .xylo-key { font-size: 0.8rem; padding: 10px 2px; }
+  .song-chip, .speed-pill { min-height: 44px; display: inline-flex; align-items: center; }
+  .btn-main, .btn-green, .btn-back { min-height: 44px; }
 }
