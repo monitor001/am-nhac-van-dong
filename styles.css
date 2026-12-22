@@ -95,6 +95,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .drum-btn:active { transform: scale(0.96); background: #fef08a; }
 
+.rhyme-speed-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: var(--card); border: 2px solid var(--border); border-radius: 18px;
+  padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.rhyme-speed-label { font-weight: 800; font-size: 0.9rem; color: var(--muted); }
+.speed-pill {
+  padding: 7px 13px; border-radius: 999px; background: #fdf2f8;
+  border: 1.5px solid #f9a8d4; font-weight: 800; font-size: 0.85rem; color: #9d174d;
+}
+.speed-pill.active { background: #ec4899; border-color: #db2777; color: #fff; }
+
 .rhyme-grid, .yoga-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;
 }

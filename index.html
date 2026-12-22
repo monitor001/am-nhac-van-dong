@@ -69,6 +69,13 @@
 
     <!-- TAB 2: 12 ĐỒNG DAO VIỆT NAM -->
     <section class="panel" id="panelRhymes" hidden>
+      <div class="rhyme-speed-bar" role="group" aria-label="Tốc độ đọc đồng dao">
+        <span class="rhyme-speed-label">Tốc độ đọc đồng dao:</span>
+        <button class="speed-pill active" data-rhyme-rate="0.5" type="button">🐢 0.5x (Rất chậm)</button>
+        <button class="speed-pill" data-rhyme-rate="0.65" type="button">🌿 0.65x (Chậm)</button>
+        <button class="speed-pill" data-rhyme-rate="0.8" type="button">✨ 0.8x (Vừa)</button>
+        <button class="speed-pill" data-rhyme-rate="1.0" type="button">▶️ 1.0x (Nhanh)</button>
+      </div>
       <div class="rhyme-grid" id="rhymeGrid"></div>
     </section>
 
@@ -92,6 +99,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=5"></script>
+  <script type="module" src="./src/app.js?v=6"></script>
 </body>
 </html>

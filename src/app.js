@@ -82,17 +82,19 @@ function stopVoice() {
   }
 }
 
-function speakAudio(key, fallbackText, onEnd) {
+function speakAudio(key, fallbackText, onEnd, rate = 1.0) {
   stopVoice();
   const fallback = () => {
     if (!('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(fallbackText);
     u.lang = 'vi-VN';
-    u.rate = 0.92;
+    u.rate = rate;
     if (onEnd) u.onend = onEnd;
     window.speechSynthesis.speak(u);
   };
-  const el = new Audio(`./assets/audio/${key}.mp3?v=5`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=6`);
+  el.playbackRate = rate;
+  if ('preservesPitch' in el) el.preservesPitch = true;
   voiceEl = el;
   el.onended = () => { voiceEl = null; if (onEnd) onEnd(); };
   el.onerror = () => { voiceEl = null; fallback(); };
@@ -104,6 +106,7 @@ const state = {
   songId: 'star',
   songStep: 0,
   timbre: 'triangle',
+  rhymeRate: 0.5,
   autoPlaying: false,
   autoPlayTimer: null,
   activeYoga: null,
@@ -269,7 +272,7 @@ function renderRhymes() {
         markDone(r.id);
         renderRhymes();
         showToast(`⭐ Bé vừa nghe xong bài ${r.title}!`);
-      });
+      }, state.rhymeRate);
     });
   });
 
@@ -338,6 +341,15 @@ function bindEvents() {
   $('#instrumentSelect').addEventListener('change', (e) => {
     state.timbre = e.target.value;
     showToast(`🎶 Đã đổi sang: ${e.target.options[e.target.selectedIndex].text}`);
+  });
+
+  $$('[data-rhyme-rate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.rhymeRate = Number(btn.dataset.rhymeRate) || 0.5;
+      $$('[data-rhyme-rate]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (voiceEl) voiceEl.playbackRate = state.rhymeRate;
+      showToast(`🐢 Tốc độ đồng dao: ${state.rhymeRate}x`);
+    });
   });
 
   $$('.drum-btn').forEach((btn) => {

@@ -22,8 +22,8 @@ OUT = ROOT / "assets" / "audio"
 
 VOICE = "ngoc_huyen"
 SR = 24000
-SLOW_RATE = 0.78
-LINE_PAUSE = 0.38
+SLOW_RATE = 1.0
+LINE_PAUSE = 0.40
 
 
 def load_rhymes_from_js():
@@ -49,7 +49,7 @@ def render_slow_line(raw: bytes, dst: Path) -> float:
     subprocess.run(
         [
             FFMPEG, "-y", "-loglevel", "error", "-i", str(tmp_in),
-            "-af", f"silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,atempo={SLOW_RATE}",
+            "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse",
             "-ar", str(SR), "-ac", "1", str(dst),
         ],
         check=True,
@@ -60,28 +60,23 @@ def render_slow_line(raw: bytes, dst: Path) -> float:
 
 
 def add_clap(buf: list[float], start_idx: int, strong: bool = False) -> None:
-    """Tổng hợp tiếng vỗ tay tự nhiên (nhiều xung nhỏ đặc trưng bàn tay + tiếng phách gỗ nhẹ ở nhịp mạnh)."""
-    rng = random.Random(start_idx + 137)
-    clap_len = int(0.085 * SR)
+    """Tổng hợp tiếng vỗ tay đều nhau hoàn toàn trên mọi từ (không phân mạnh/nhẹ)."""
+    rng = random.Random(2026)
+    clap_len = int(0.075 * SR)
     if start_idx >= len(buf):
         return
     end_idx = min(len(buf), start_idx + clap_len)
-    # Hai xung vỗ tay sát nhau (0ms & 11ms) giúp nghe giống tiếng vỗ tay thật hơn nhiễu đơn
-    burst2 = int(0.011 * SR)
-    amp = 0.42 if strong else 0.30
+    burst2 = int(0.010 * SR)
+    amp = 0.34
     prev = 0.0
     for j in range(end_idx - start_idx):
         t = j / SR
-        # Lọc thông dải đơn giản quanh 1.2–2.2kHz bằng nhiễu mượt
         noise = rng.uniform(-1.0, 1.0)
         band = noise - 0.55 * prev
         prev = noise
-        env1 = math.exp(-t * 58.0)
-        env2 = math.exp(-max(0.0, (j - burst2) / SR) * 44.0) if j >= burst2 else 0.0
-        clap_sample = amp * (0.65 * env1 + 0.75 * env2) * band * 0.65
-        # Thêm tiếng phách tre nhẹ ở phách mạnh (từ 1, từ 3...)
-        phach = (0.20 * math.exp(-t * 55.0) * math.sin(2 * math.pi * 860.0 * t)) if strong else 0.0
-        buf[start_idx + j] += clap_sample + phach
+        env1 = math.exp(-t * 60.0)
+        env2 = math.exp(-max(0.0, (j - burst2) / SR) * 46.0) if j >= burst2 else 0.0
+        buf[start_idx + j] += amp * (0.65 * env1 + 0.75 * env2) * band * 0.65
 
 
 def write_wav_samples(buf: list[float], dst: Path) -> None:
