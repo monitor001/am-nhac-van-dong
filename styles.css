@@ -55,7 +55,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .card-head p { color: var(--muted); font-size: 0.94rem; }
-.song-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.song-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.piano-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inst-select {
+  padding: 9px 12px; border-radius: 12px; border: 2px solid var(--border);
+  background: #fff; font-family: inherit; font-weight: 800; font-size: 0.88rem; color: var(--ink);
+}
+.btn-green[aria-pressed="true"] { background: #dc2626; }
 .song-chip {
   padding: 7px 12px; border-radius: 999px; background: #fdf2f8; border: 1.5px solid #f9a8d4;
   font-weight: 800; font-size: 0.84rem; color: #9d174d;

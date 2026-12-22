@@ -16,16 +16,17 @@ function ensureCtx() {
   return audioCtx;
 }
 
-function playNote(freq) {
+function playNote(freq, timbre = 'triangle') {
   const ctx = ensureCtx();
   if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = 'triangle';
+  osc.type = timbre;
   osc.frequency.value = freq;
+  const peak = timbre === 'square' ? 0.14 : 0.35;
   const now = ctx.currentTime;
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(0.35, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -100,13 +101,71 @@ function speakAudio(key, fallbackText, onEnd) {
 
 const state = {
   tab: 'piano',
-  songId: 'free',
+  songId: 'star',
   songStep: 0,
+  timbre: 'triangle',
+  autoPlaying: false,
+  autoPlayTimer: null,
   activeYoga: null,
   yogaSec: 15,
   yogaInterval: null,
   doneIds: loadDone(),
 };
+
+function stopSongAutoPlay() {
+  state.autoPlaying = false;
+  if (state.autoPlayTimer) {
+    clearTimeout(state.autoPlayTimer);
+    state.autoPlayTimer = null;
+  }
+  const btn = $('#btnAutoPlaySong');
+  if (btn) {
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = '▶️ Tự chơi bài này';
+  }
+}
+
+function startSongAutoPlay() {
+  stopSongAutoPlay();
+  let song = GUIDED_SONGS.find((s) => s.id === state.songId);
+  if (!song || !song.notes.length) {
+    state.songId = 'star';
+    song = GUIDED_SONGS.find((s) => s.id === 'star');
+  }
+  state.autoPlaying = true;
+  state.songStep = 0;
+  const btn = $('#btnAutoPlaySong');
+  if (btn) {
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = '⏹️ Dừng tự chơi';
+  }
+
+  const stepPlay = () => {
+    if (!state.autoPlaying) return;
+    if (state.songStep >= song.notes.length) {
+      stopSongAutoPlay();
+      state.songStep = 0;
+      renderPiano();
+      showToast(`🎵 Đã tự chơi xong bài ${song.name}!`);
+      return;
+    }
+    const noteId = song.notes[state.songStep];
+    const note = NOTES.find((n) => n.id === noteId);
+    renderPiano();
+    if (note) {
+      playNote(note.freq, state.timbre);
+      const keyEl = $(`.xylo-key[data-note="${note.id}"]`);
+      if (keyEl) {
+        keyEl.classList.add('hit');
+        setTimeout(() => keyEl.classList.remove('hit'), 180);
+      }
+    }
+    state.songStep += 1;
+    state.autoPlayTimer = setTimeout(stepPlay, song.tempo || 420);
+  };
+
+  stepPlay();
+}
 
 function loadDone() {
   try {
@@ -143,6 +202,7 @@ function renderPiano() {
 
   $$('.song-chip', $('#songPicks')).forEach((btn) => {
     btn.addEventListener('click', () => {
+      stopSongAutoPlay();
       state.songId = btn.dataset.song;
       state.songStep = 0;
       renderPiano();
@@ -151,9 +211,13 @@ function renderPiano() {
 
   const activeSong = GUIDED_SONGS.find((s) => s.id === state.songId);
   const expectedNote = activeSong?.notes?.[state.songStep] || null;
-  $('#pianoGuide').textContent = expectedNote
-    ? `✨ Bấm phím đang phát sáng (${NOTES.find((n) => n.id === expectedNote)?.label}) — Bước ${state.songStep + 1}/${activeSong.notes.length}`
-    : '✨ Chạm phím bất kỳ để tạo giai điệu vui tai!';
+  if (state.autoPlaying && activeSong?.notes?.length) {
+    $('#pianoGuide').textContent = `🎵 Đang tự chơi: ${activeSong.name} — Nốt ${Math.min(state.songStep + 1, activeSong.notes.length)}/${activeSong.notes.length}`;
+  } else {
+    $('#pianoGuide').textContent = expectedNote
+      ? `✨ Bấm phím đang phát sáng (${NOTES.find((n) => n.id === expectedNote)?.label}) — Bước ${state.songStep + 1}/${activeSong.notes.length}`
+      : '✨ Chạm phím bất kỳ để tạo giai điệu vui tai!';
+  }
 
   $('#xylophone').innerHTML = NOTES.map((n) => `
     <button class="xylo-key ${expectedNote === n.id ? 'hint' : ''}" data-note="${n.id}" style="background:${n.color};height:${n.h}px" type="button">
@@ -163,9 +227,10 @@ function renderPiano() {
 
   $$('.xylo-key', $('#xylophone')).forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (state.autoPlaying) stopSongAutoPlay();
       const note = NOTES.find((n) => n.id === btn.dataset.note);
       if (!note) return;
-      playNote(note.freq);
+      playNote(note.freq, state.timbre);
       btn.classList.add('hit');
       setTimeout(() => btn.classList.remove('hit'), 130);
       if (expectedNote && note.id === expectedNote) {
@@ -247,6 +312,7 @@ function bindEvents() {
   $$('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       stopVoice();
+      stopSongAutoPlay();
       clearInterval(state.yogaInterval);
       state.tab = btn.dataset.tab;
       $$('.tab-btn').forEach((b) => {
@@ -258,6 +324,20 @@ function bindEvents() {
       $('#panelRhymes').hidden = state.tab !== 'rhymes';
       $('#panelYoga').hidden = state.tab !== 'yoga';
     });
+  });
+
+  $('#btnAutoPlaySong').addEventListener('click', () => {
+    if (state.autoPlaying) {
+      stopSongAutoPlay();
+      renderPiano();
+    } else {
+      startSongAutoPlay();
+    }
+  });
+
+  $('#instrumentSelect').addEventListener('change', (e) => {
+    state.timbre = e.target.value;
+    showToast(`🎶 Đã đổi sang: ${e.target.options[e.target.selectedIndex].text}`);
   });
 
   $$('.drum-btn').forEach((btn) => {

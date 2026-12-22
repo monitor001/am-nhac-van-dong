@@ -40,11 +40,19 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>🎹 Phòng Nhạc Cầu Vồng</h2>
-            <p>Bé chạm vào các phím đàn đầy màu sắc hoặc chọn một bài hát mẫu để đánh theo phím phát sáng nhé!</p>
+            <h2>🎹 Phòng Nhạc Cầu Vồng (12 bài thiếu nhi)</h2>
+            <p>Bé chạm phím để tự đánh theo đèn sáng, hoặc bấm <strong>Tự chơi bài này</strong> để đàn tự phát nhạc thật vui!</p>
           </div>
-          <div class="song-picks" id="songPicks"></div>
+          <div class="piano-bar">
+            <button class="btn-green" id="btnAutoPlaySong" type="button" aria-pressed="false">▶️ Tự chơi bài này</button>
+            <select class="inst-select" id="instrumentSelect" aria-label="Chọn tiếng nhạc cụ">
+              <option value="triangle">🎶 Đàn Xylophone</option>
+              <option value="sine">🎹 Hộp Nhạc Dịu</option>
+              <option value="square">🎺 Đàn Điện Tử Vui</option>
+            </select>
+          </div>
         </div>
+        <div class="song-picks" id="songPicks"></div>
 
         <div class="guide-banner" id="pianoGuide">✨ Chạm phím bất kỳ để tạo giai điệu vui tai!</div>
 

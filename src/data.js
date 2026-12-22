@@ -12,10 +12,79 @@ export const NOTES = [
 ];
 
 export const GUIDED_SONGS = [
-  { id: 'free', name: 'Tự do sáng tác', notes: [] },
-  { id: 'star', name: '⭐ Ngôi sao lấp lánh', notes: ['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4'] },
-  { id: 'buom', name: '🦋 Kìa con bướm vàng', notes: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'] },
-  { id: 'chau', name: '👶 Cháu lên ba', notes: ['C4', 'E4', 'G4', 'G4', 'A4', 'G4', 'E4', 'D4', 'E4', 'C4'] },
+  { id: 'free', name: '🎼 Tự do sáng tác', tempo: 420, notes: [] },
+  {
+    id: 'star',
+    name: '⭐ Ngôi sao lấp lánh',
+    tempo: 420,
+    notes: ['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4'],
+  },
+  {
+    id: 'buom',
+    name: '🦋 Kìa con bướm vàng',
+    tempo: 400,
+    notes: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4', 'G4', 'A4', 'G4', 'F4', 'E4', 'C4'],
+  },
+  {
+    id: 'chau',
+    name: '👶 Cháu lên ba',
+    tempo: 430,
+    notes: ['C4', 'E4', 'G4', 'G4', 'A4', 'G4', 'E4', 'D4', 'E4', 'C4', 'D4', 'E4', 'G4', 'E4', 'D4', 'C4'],
+  },
+  {
+    id: 'vit',
+    name: '🦆 Một con vịt',
+    tempo: 390,
+    notes: ['G4', 'G4', 'E4', 'G4', 'A4', 'G4', 'E4', 'C4', 'D4', 'E4', 'D4', 'C4', 'D4', 'E4', 'G4', 'E4', 'D4', 'C4'],
+  },
+  {
+    id: 'coi',
+    name: '🚂 Đoàn tàu nhỏ xíu',
+    tempo: 370,
+    notes: ['C4', 'E4', 'G4', 'C5', 'G4', 'E4', 'C4', 'D4', 'F4', 'A4', 'G4', 'F4', 'E4', 'D4', 'C4'],
+  },
+  {
+    id: 'meo',
+    name: '🐱 Rửa mặt như mèo',
+    tempo: 410,
+    notes: ['E4', 'G4', 'G4', 'A4', 'G4', 'E4', 'D4', 'E4', 'G4', 'E4', 'D4', 'C4', 'D4', 'E4', 'C4'],
+  },
+  {
+    id: 'happy',
+    name: '🎂 Chúc mừng sinh nhật',
+    tempo: 440,
+    notes: ['C4', 'C4', 'D4', 'C4', 'F4', 'E4', 'C4', 'C4', 'D4', 'C4', 'G4', 'F4', 'C4', 'C4', 'C5', 'A4', 'F4', 'E4', 'D4'],
+  },
+  {
+    id: 'cuu',
+    name: '🐑 Chú cừu nhỏ',
+    tempo: 400,
+    notes: ['E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'D4', 'D4', 'D4', 'E4', 'G4', 'G4', 'E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'D4', 'D4', 'E4', 'D4', 'C4'],
+  },
+  {
+    id: 'thuyen',
+    name: '⛵ Chèo thuyền nhẹ nhàng',
+    tempo: 430,
+    notes: ['C4', 'C4', 'C4', 'D4', 'E4', 'E4', 'D4', 'E4', 'F4', 'G4', 'C5', 'C5', 'G4', 'G4', 'E4', 'E4', 'C4', 'C4', 'G4', 'F4', 'E4', 'D4', 'C4'],
+  },
+  {
+    id: 'mua',
+    name: '🌧️ Mưa rơi tí tách',
+    tempo: 420,
+    notes: ['G4', 'E4', 'G4', 'G4', 'E4', 'G4', 'G4', 'E4', 'A4', 'G4', 'G4', 'E4', 'F4', 'F4', 'D4', 'D4', 'F4', 'F4', 'D4', 'G4', 'E4', 'C4'],
+  },
+  {
+    id: 'chuong',
+    name: '🔔 Chuông ngân vui vẻ',
+    tempo: 360,
+    notes: ['E4', 'E4', 'E4', 'E4', 'E4', 'E4', 'E4', 'G4', 'C4', 'D4', 'E4', 'F4', 'F4', 'F4', 'F4', 'F4', 'E4', 'E4', 'E4', 'D4', 'D4', 'E4', 'D4', 'G4'],
+  },
+  {
+    id: 'ru-ngu',
+    name: '🌙 Khúc nhạc ru ngủ',
+    tempo: 500,
+    notes: ['E4', 'E4', 'G4', 'E4', 'E4', 'G4', 'E4', 'G4', 'C5', 'B4', 'A4', 'A4', 'G4', 'D4', 'E4', 'F4', 'D4', 'D4', 'E4', 'F4', 'D4', 'F4', 'B4', 'A4', 'G4', 'C5'],
+  },
 ];
 
 export const FOLK_RHYMES = [
