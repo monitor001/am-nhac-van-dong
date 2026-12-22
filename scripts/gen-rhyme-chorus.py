@@ -22,6 +22,9 @@ OUT = ROOT / "assets" / "audio"
 
 VOICES = ["ngoc_huyen", "ha_my", "bao_trang"]
 SR = 24000
+BPM = 78.0
+BEAT_SEC = 60.0 / BPM        # ~0.7692s / phách
+BAR_SEC = BEAT_SEC * 2.0     # ~1.5385s / ô nhịp 2/4 (Mạnh - Nhẹ)
 
 
 def load_rhymes_from_js():
@@ -58,29 +61,28 @@ def trim_wav(raw: bytes, dst: Path) -> float:
         return w.getnframes() / float(w.getframerate())
 
 
-def make_phach_track(duration_sec: float, dst: Path, bpm: float = 92.0) -> None:
-    """Tạo tiếng phách tre + trống con gõ nhịp đồng dao rõ ràng, vui tai (phách mạnh - phách nhẹ)."""
+def make_phach_track(duration_sec: float, dst: Path, bpm: float = BPM) -> None:
+    """Tạo tiếng phách tre + trống con gõ nhịp 2/4 chuẩn mầm non (phách mạnh [M] - phách nhẹ [n])."""
     total = int(duration_sec * SR)
     beat_samples = int((60.0 / bpm) * SR)
     buf = [0.0] * total
-    click_len = int(0.065 * SR)
+    click_len = int(0.068 * SR)
 
-    pos = int(0.05 * SR)
+    pos = 0
     beat_idx = 0
     while pos + click_len < total:
         strong = (beat_idx % 2 == 0)
-        freq = 780.0 if strong else 1180.0
-        amp = 0.42 if strong else 0.28
+        freq = 760.0 if strong else 1180.0
+        amp = 0.44 if strong else 0.28
         for i in range(click_len):
             t = i / SR
-            env = math.exp(-t * 48.0)
-            # Tiếng gỗ phách tre vang ấm + nhịp trống con nhẹ ở phách mạnh
+            env = math.exp(-t * 46.0)
             wood = (
                 math.sin(2 * math.pi * freq * t)
                 + 0.45 * math.sin(2 * math.pi * freq * 1.95 * t)
                 + 0.2 * math.sin(2 * math.pi * freq * 3.1 * t)
             )
-            drum = (0.35 * math.exp(-t * 32.0) * math.sin(2 * math.pi * 165.0 * t)) if strong else 0.0
+            drum = (0.38 * math.exp(-t * 30.0) * math.sin(2 * math.pi * 160.0 * t)) if strong else 0.0
             buf[pos + i] += amp * env * wood + drum
         pos += beat_samples
         beat_idx += 1
@@ -93,8 +95,17 @@ def make_phach_track(duration_sec: float, dst: Path, bpm: float = 92.0) -> None:
         w.writeframes(frames)
 
 
+def make_silence_wav(duration_sec: float, dst: Path) -> None:
+    n = int(duration_sec * SR)
+    with wave.open(str(dst), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(b"\x00\x00" * n)
+
+
 def synth_unison_line(text: str, td: Path, line_idx: int) -> Path:
-    """Sinh 1 câu đồng dao bằng 3 giọng khác nhau, căn khớp đúng độ dài & đọc chậm 0.84x."""
+    """Sinh 1 câu đồng dao đọc chậm (0.76x), đồng thanh 3 giọng, căn tròn ô nhịp 2/4 (bội số BAR_SEC)."""
     trimmed = []
     durs = []
     for vi, v in enumerate(VOICES):
@@ -103,21 +114,23 @@ def synth_unison_line(text: str, td: Path, line_idx: int) -> Path:
         trimmed.append(p)
         durs.append(max(0.25, d))
 
-    # Độ dài mục tiêu = độ dài giọng 0 chậm lại 0.84x
-    target_dur = durs[0] / 0.84
+    # Độ dài đọc chậm ~0.76x, rồi làm tròn lên bội số ô nhịp 2/4 để câu sau rơi đúng Phách mạnh [M]
+    slow_dur = durs[0] / 0.76
+    bars = max(1, math.ceil((slow_dur + 0.18) / BAR_SEC))
+    slot_dur = bars * BAR_SEC
+    target_voice_dur = min(slow_dur, slot_dur - 0.16)
 
     filters = []
     for vi in range(3):
-        ratio = durs[vi] / target_dur
-        ratio = max(0.65, min(1.35, ratio))
-        delay_ms = [0, 8, 15][vi]
-        vol = [0.46, 0.36, 0.34][vi]
+        ratio = durs[vi] / target_voice_dur
+        ratio = max(0.62, min(1.38, ratio))
+        delay_ms = [0, 7, 14][vi]
+        vol = [0.46, 0.35, 0.33][vi]
         filters.append(f"[{vi}:a]atempo={ratio:.4f},adelay={delay_ms}|{delay_ms},volume={vol}[a{vi}]")
 
     fc = (
         ";".join(filters)
-        + ";[a0][a1][a2]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,"
-        + "apad=pad_dur=0.34[out]"
+        + f";[a0][a1][a2]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,apad=whole_dur={slot_dur:.4f}[out]"
     )
     out_wav = td / f"line_{line_idx:02d}.wav"
     subprocess.run(
@@ -138,9 +151,11 @@ def build_rhyme(rhyme: dict) -> None:
 
     with tempfile.TemporaryDirectory() as td_str:
         td = Path(td_str)
-        line_wavs = [synth_unison_line(ln, td, i) for i, ln in enumerate(lines)]
+        # 2 ô nhịp (4 phách) dạo đầu chỉ có tiếng phách tre để bé bắt nhịp 1-2, 1-2
+        intro_wav = td / "intro.wav"
+        make_silence_wav(BAR_SEC * 2.0, intro_wav)
+        line_wavs = [intro_wav] + [synth_unison_line(ln, td, i) for i, ln in enumerate(lines)]
 
-        # Ghép tất cả các câu theo thứ tự
         list_file = td / "concat.txt"
         list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in line_wavs), encoding="utf-8")
         voice_full = td / "voice_full.wav"
@@ -152,9 +167,8 @@ def build_rhyme(rhyme: dict) -> None:
         with wave.open(str(voice_full), "rb") as w:
             total_dur = w.getnframes() / float(w.getframerate())
 
-        # Tạo tiếng phách tre gõ nhịp đều chạy nền
         phach_wav = td / "phach.wav"
-        make_phach_track(total_dur, phach_wav, bpm=88.0)
+        make_phach_track(total_dur, phach_wav, bpm=BPM)
 
         tmp_mp3 = dest.with_suffix(".tmp.mp3")
         subprocess.run(
