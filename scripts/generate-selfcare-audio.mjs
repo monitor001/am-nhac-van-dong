@@ -20,7 +20,8 @@ if (!fs.existsSync(vieneu)) {
   throw new Error(`Không tìm thấy VieNeu-TTS: ${vieneu}`);
 }
 
-const items = JSON.parse(fs.readFileSync(textsPath, 'utf-8')).filter((it) => it.key.startsWith('selfcare-'));
+const items = JSON.parse(fs.readFileSync(textsPath, 'utf-8'))
+  .filter((it) => it.key.startsWith('selfcare-') || it.key.startsWith('yoga-'));
 let made = 0;
 for (const item of items) {
   const mp3Path = path.join(audioDir, `${item.key}.mp3`);

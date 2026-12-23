@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="tl-rua-mat - bước 3">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#DBEAFE"/><stop offset="1" stop-color="#FEF3C7"/>
+  </linearGradient>
+  <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#4ADE80"/>
+  </linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#BBF7D0"/><stop offset="1" stop-color="#86EFAC"/>
+  </linearGradient>
+  <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FEF08A" stop-opacity=".85"/><stop offset="1" stop-color="#FEF08A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bubble" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#E0F2FE"/><stop offset=".55" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0284C7"/>
+  </linearGradient>
+  <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#F97316"/>
+  </marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#3B82F6"/>
+  </marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#16A34A"/>
+  </marker>
+</defs>
+<g><circle cx="36" cy="36" r="23" fill="#fff" opacity=".96"/><text x="36" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="800" fill="#be185d">3</text></g><defs>
+  <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0F2FE"/><stop offset="1" stop-color="#FDF2F8"/></linearGradient>
+  <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#FCD34D"/></linearGradient>
+</defs>
+<rect width="480" height="360" fill="url(#wallGrad)"/>
+<g fill="#fff" opacity=".28"><circle cx="60" cy="50" r="5"/><circle cx="120" cy="90" r="3"/><circle cx="340" cy="42" r="4"/><circle cx="420" cy="84" r="3"/><circle cx="452" cy="38" r="5"/></g>
+<rect y="258" width="480" height="102" fill="url(#floorGrad)"/>
+<g stroke="#fff" stroke-opacity=".55" stroke-width="2"><path d="M0 258H480"/><path d="M0 302H480"/><path d="M0 338H480"/><path d="M60 258V360"/><path d="M120 258V360"/><path d="M180 258V360"/><path d="M240 258V360"/><path d="M300 258V360"/><path d="M360 258V360"/><path d="M420 258V360"/></g><circle cx="388" cy="112" r="48" fill="#FDBA74"/><circle cx="388" cy="112" r="42" fill="#E0F2FE" stroke="#fff" stroke-width="4"/><path d="M369.1 97.3 q 8.4 -14.7 23.1 -16.8" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><rect x="40" y="244" width="170" height="14" rx="7" fill="#E2E8F0"/><ellipse cx="124" cy="244" rx="52" ry="10" fill="#BAE6FD" stroke="#fff" stroke-width="3"/><rect x="52" y="258" width="146" height="80" rx="10" fill="#F9A8D4"/><path d="M126 244v-42 q0 -14 14 -14 h10 q8 0 8 8 v12" fill="none" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/><ellipse cx="255" cy="338" rx="50" ry="11" fill="#0F172A" opacity=".12"/><g transform="translate(255 292) scale(1) rotate(0)">
+    <path d="M-22 -18 Q-23.5 12 -25 42" fill="none" stroke="#C68B59" stroke-width="20" stroke-linecap="round"/><path d="M22 -18 Q23.5 12 25 42" fill="none" stroke="#C68B59" stroke-width="20" stroke-linecap="round"/><g transform="translate(-25 42) rotate(8)"><ellipse cx="0" cy="0" rx="15" ry="9" fill="#F59E0B"/><ellipse cx="0" cy="4" rx="12" ry="3.5" fill="#fff" opacity=".4"/></g><g transform="translate(25 42) rotate(-8)"><ellipse cx="0" cy="0" rx="15" ry="9" fill="#F59E0B"/><ellipse cx="0" cy="4" rx="12" ry="3.5" fill="#fff" opacity=".4"/></g>
+    <rect x="-44" y="-120" width="88" height="106" rx="36" fill="#F472B6"/><path d="M-36 -70 Q0 -56 36 -70" fill="none" stroke="#fff" stroke-width="7" opacity=".18" stroke-linecap="round"/>
+    <g transform="translate(0 0)">
+    <circle cx="-34" cy="-184" r="17" fill="#C68B59"/><circle cx="-34" cy="-184" r="9" fill="#F3C4A4"/>
+    <circle cx="34" cy="-184" r="17" fill="#C68B59"/><circle cx="34" cy="-184" r="9" fill="#F3C4A4"/>
+    <circle cx="0" cy="-150" r="48" fill="#C68B59"/>
+    <path d="M-8 -199 q 6 -12 15 -8 q -5 4 -3 10" fill="#A96E44" opacity=".85"/>
+    <ellipse cx="0" cy="-133" rx="26" ry="20" fill="#FBE7D2"/>
+    <ellipse cx="0" cy="-143" rx="7" ry="5" fill="#4B2E1E"/>
+    <path d="M-25 -159 q 8 7 16 0" fill="none" stroke="#4B2E1E" stroke-width="3" stroke-linecap="round"/><path d="M9 -159 q 8 7 16 0" fill="none" stroke="#4B2E1E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 -138 q 0 8 -7 10 M0 -138 q 0 8 7 10" fill="none" stroke="#4B2E1E" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-6 -127 Q0 -123 6 -127" fill="none" stroke="#4B2E1E" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="-30" cy="-138" r="8" fill="#F472B6" opacity=".32"/><circle cx="30" cy="-138" r="8" fill="#F472B6" opacity=".32"/>
+    <path d="M-22 -114 q 22 14 44 0" fill="none" stroke="#F472B6" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+  </g>
+    
+    <path d="M-38 -96 Q-68 -140 -30 -122" fill="none" stroke="#C68B59" stroke-width="16" stroke-linecap="round"/><path d="M38 -96 Q68 -140 30 -122" fill="none" stroke="#C68B59" stroke-width="16" stroke-linecap="round"/><circle cx="-38" cy="-96" r="11" fill="#F472B6"/><circle cx="38" cy="-96" r="11" fill="#F472B6"/><circle cx="-30" cy="-122" r="10" fill="#C68B59"/><circle cx="30" cy="-122" r="10" fill="#C68B59"/>
+  </g><g><rect x="212" y="140" width="86" height="46" rx="15" fill="#FDBA74"/><path d="M222 152h66M220 164h70M228 176h54" stroke="#fff" stroke-width="4" opacity=".65" stroke-linecap="round"/></g><circle cx="210" cy="182" r="10" fill="#C68B59"/><circle cx="300" cy="182" r="10" fill="#C68B59"/><path d="M360 55 Q360 62 367 62 Q360 62 360 69 Q360 62 353 62 Q360 62 360 55Z" fill="#FDE047" opacity="1"/><path d="M140 134 Q140 140 146 140 Q140 140 140 146 Q140 140 134 140 Q140 140 140 134Z" fill="#F472B6" opacity="1"/>
+</svg>

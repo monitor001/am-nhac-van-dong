@@ -329,7 +329,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .rhyme-tip { font-size: 0.84rem; color: var(--muted); }
 .rhyme-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.btn-main, .btn-green, .btn-back {
+.btn-main, .btn-green, .btn-back, .btn-next {
   padding: 10px 15px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
 }
 .btn-main { background: #be185d; color: #fff; }
@@ -375,6 +375,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .yoga-stage[data-kind="selfcare"] { background: linear-gradient(180deg, #ffffff, #f5fbff); }
 .yoga-stage[data-kind="exercise"] { background: linear-gradient(180deg, #ffffff, #f7fee7); }
 .yoga-stage .breath-wrap { padding: 12px 0 4px; }
+.step-now { margin: 2px auto 10px; font-size: 1.02rem; font-weight: 800; color: #be185d; }
+.step-strip {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  max-width: 760px; margin: 0 auto 12px;
+}
+.step-chip {
+  position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left;
+  background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 6px 8px 8px;
+  cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.step-chip:hover { transform: translateY(-2px); border-color: #f472b6; }
+.step-chip img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+.step-chip strong { font-size: 0.78rem; line-height: 1.35; color: #334155; }
+.step-chip .step-no {
+  position: absolute; top: 10px; left: 10px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: #be185d; font-weight: 800; font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.step-chip.active { border-color: #be185d; background: #fff7fb; box-shadow: 0 8px 20px rgba(190, 24, 93, 0.16); }
+.step-chip.active strong { color: #9d174d; }
+.btn-next { background: #0ea5e9; color: #fff; }
 .yoga-guide { font-size: 1.08rem; font-weight: 700; max-width: 620px; margin: 0 auto 16px; }
 .yoga-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
@@ -393,7 +414,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .xylo-key { height: 132px; font-size: 0.72rem; padding: 8px 1px; border-radius: 10px; }
   .xylophone[data-inst="flute"] .xylo-key::before { width: 20px; height: 20px; }
   .song-chip, .speed-pill { min-height: 44px; display: inline-flex; align-items: center; }
-  .btn-main, .btn-green, .btn-back { min-height: 44px; }
+  .btn-main, .btn-green, .btn-back, .btn-next { min-height: 44px; }
 }
 
 /* Mở rộng cho 47 bài thiếu nhi VN, lời bài hát & bài Tập Thở Thư Giãn */

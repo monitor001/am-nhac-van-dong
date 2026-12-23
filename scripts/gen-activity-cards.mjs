@@ -404,9 +404,169 @@ const SCENES = {
   `),
 };
 
-const files = Object.keys(SCENES);
-for (const id of files) {
-  const svg = SCENES[id]();
-  fs.writeFileSync(path.join(OUT_DIR, `${id}.svg`), svg, 'utf-8');
+const waterStream = (x = 348) => `<g stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M${x} 184v46"/><path d="M${x - 10} 198v12"/><path d="M${x + 10} 204v10"/></g>`;
+
+const foam = (x, y, s = 1) => `<g fill="#fff" opacity=".92"><circle cx="${x}" cy="${y}" r="${11 * s}"/><circle cx="${x + 18 * s}" cy="${y - 8 * s}" r="${8 * s}"/><circle cx="${x - 16 * s}" cy="${y + 8 * s}" r="${7 * s}"/><circle cx="${x + 6 * s}" cy="${y + 14 * s}" r="${6 * s}"/><circle cx="${x - 4 * s}" cy="${y - 14 * s}" r="${5 * s}"/></g>`;
+
+const FX = {
+  ruaTay: () => roomBg('#E0FBF5', '#F0FDF4', '#FDE68A', '#FCD34D') + mirror(96, 112, 40)
+    + '<rect x="48" y="196" width="12" height="70" rx="6" fill="#FDBA74"/><path d="M36 202 h40" stroke="#FDBA74" stroke-width="6" stroke-linecap="round"/>'
+    + sinkCounter(280),
+
+  danhRang: () => roomBg('#FCE7F3', '#F0F9FF', '#DBEAFE', '#BFDBFE') + mirror(84, 112, 40) + toothIcon(388, 120, 0.95)
+    + '<rect x="300" y="238" width="160" height="14" rx="7" fill="#E2E8F0"/><rect x="312" y="252" width="136" height="86" rx="10" fill="#BFDBFE"/><rect x="404" y="208" width="24" height="30" rx="7" fill="#F9A8D4"/><path d="M410 200 q 6 -14 16 -18" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>',
+
+  ruaMat: () => roomBg('#E0F2FE', '#FDF2F8', '#FDE68A', '#FCD34D') + mirror(388, 112, 42)
+    + '<rect x="40" y="244" width="170" height="14" rx="7" fill="#E2E8F0"/><ellipse cx="124" cy="244" rx="52" ry="10" fill="#BAE6FD" stroke="#fff" stroke-width="3"/><rect x="52" y="258" width="146" height="80" rx="10" fill="#F9A8D4"/><path d="M126 244v-42 q0 -14 14 -14 h10 q8 0 8 8 v12" fill="none" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>',
+
+  xucCom: () => roomBg('#FEF3C7', '#FFE4E6', '#FDE68A', '#FCD34D')
+    + '<rect x="58" y="72" width="120" height="86" rx="14" fill="#E0F2FE" stroke="#fff" stroke-width="8"/><path d="M70 118 q 18 -16 36 0 q 18 16 36 0" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M120 72v86 M58 116h120" stroke="#fff" stroke-width="5" opacity=".8"/><rect x="320" y="92" width="130" height="12" rx="6" fill="#FDBA74"/><rect x="340" y="62" width="20" height="30" rx="5" fill="#F9A8D4"/><rect x="366" y="54" width="22" height="38" rx="5" fill="#86EFAC"/><rect x="394" y="66" width="18" height="26" rx="5" fill="#93C5FD"/>',
+
+  uongNuoc: () => roomBg('#E0F2FE', '#FCE7F3', '#FDE68A', '#FCD34D') + mirror(88, 112, 40)
+    + '<rect x="300" y="250" width="168" height="14" rx="7" fill="#FED7AA"/><rect x="320" y="264" width="18" height="80" fill="#FDBA74"/><rect x="434" y="264" width="18" height="80" fill="#FDBA74"/>',
+
+  macAo: () => roomBg('#EDE9FE', '#FCE7F3', '#FDE68A', '#FCD34D') + mirror(84, 112, 40)
+    + '<line x1="314" y1="96" x2="466" y2="96" stroke="#A16207" stroke-width="5" stroke-linecap="round"/>'
+    + hangingShirt(352, 110, '#F472B6', -3) + hangingShirt(420, 112, '#34D399', 4),
+
+  xoDep: () => roomBg('#FEF9C3', '#FCE7F3', '#FDE68A', '#FCD34D')
+    + '<rect x="30" y="150" width="118" height="12" rx="6" fill="#FDBA74"/>' + sandal(58, 148, 0, '#F472B6') + sandal(98, 148, 0, '#60A5FA')
+    + '<rect x="140" y="246" width="150" height="16" rx="8" fill="#F97316"/><rect x="150" y="262" width="12" height="66" fill="#FDBA74"/><rect x="268" y="262" width="12" height="66" fill="#FDBA74"/>',
+
+  catDo: () => roomBg('#E0F2FE', '#FEF3C7', '#FDE68A', '#FCD34D')
+    + '<rect x="28" y="150" width="126" height="12" rx="6" fill="#FDBA74"/><rect x="40" y="112" width="16" height="38" rx="3" fill="#F472B6"/><rect x="60" y="106" width="16" height="44" rx="3" fill="#60A5FA"/><rect x="80" y="118" width="14" height="32" rx="3" fill="#34D399"/><circle cx="122" cy="136" r="14" fill="#FBBF24"/><circle cx="122" cy="136" r="5" fill="#FDE68A"/>',
+
+  veSinh: () => roomBg('#E0F7FA', '#F0F9FF', '#BFDBFE', '#93C5FD')
+    + '<rect x="30" y="46" width="84" height="84" rx="12" fill="#60A5FA" stroke="#fff" stroke-width="6"/><text x="72" y="100" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Arial, sans-serif">WC</text>'
+    + mirror(392, 94, 30)
+    + '<g transform="translate(330 258)"><rect x="-32" y="-56" width="74" height="52" rx="15" fill="#93C5FD"/><rect x="-22" y="-46" width="54" height="10" rx="5" fill="#E0F2FE" opacity=".7"/><ellipse cx="5" cy="0" rx="45" ry="17" fill="#E0F2FE" stroke="#fff" stroke-width="4"/><ellipse cx="5" cy="2" rx="27" ry="9" fill="#BAE6FD"/><path d="M-34 8 q 6 54 39 54 q 33 0 39 -54Z" fill="#60A5FA"/><circle cx="5" cy="-40" r="7" fill="#E0F2FE"/></g>'
+    + '<rect x="236" y="310" width="70" height="16" rx="8" fill="#FBBF24"/><rect x="244" y="326" width="54" height="18" rx="6" fill="#F59E0B"/>',
+};
+
+// null = dùng hình chính (SCENES) cho bước đó.
+const EXTRA_STEPS = {
+  'td-vuon-tho': [
+    () => `${parkBg({ sunX: 84, sunY: 68 })}${pinwheel(356, 162)}${bear({ cx: 190, cy: 292, shirt: '#F472B6', face: 'smile' })}${sparkle(408, 120, 8)}`,
+    () => `${parkBg({ sunX: 84, sunY: 68 })}${pinwheel(356, 162)}<path d="M140 160 q -14 -10 0 -20 q 14 -10 0 -20" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity=".85"/>${bear({ cx: 190, cy: 292, shirt: '#F472B6', armL: [-30, -70], armR: [30, -70], armLCtrl: [-58, -100], armRCtrl: [58, -100], eyes: 'closed', face: 'calm' })}${sparkle(408, 120, 8)}${sparkle(318, 96, 6, '#F9A8D4')}`,
+    null,
+  ],
+  'td-tay-cao': [
+    () => `${parkBg({ sunX: 396, sunY: 58 })}${bear({ cx: 240, cy: 292, shirt: '#F97316', face: 'smile' })}${sparkle(180, 52, 10)}${sparkle(304, 48, 9)}`,
+    null,
+    () => `${parkBg({ sunX: 396, sunY: 58 })}${bear({ cx: 240, cy: 292, shirt: '#F97316', armL: [-58, -82], armR: [58, -82], armLCtrl: [-54, -134], armRCtrl: [54, -134], eyes: 'closed', face: 'calm' })}<g fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 9" opacity=".75"><path d="M150 120 q -14 40 4 74" marker-end="url(#arrowOrange)"/><path d="M330 120 q 14 40 -4 74" marker-end="url(#arrowOrange)"/></g>${sparkle(240, 130, 7, '#F9A8D4')}`,
+  ],
+  'td-xoay-vai': [
+    () => `${parkBg({ sunX: 392, sunY: 60 })}${bear({ cx: 240, cy: 292, shirt: '#0EA5E9', armL: [-34, -108], armR: [34, -108], armLCtrl: [-84, -132], armRCtrl: [84, -132], face: 'smile' })}`,
+    null,
+    () => `${parkBg({ sunX: 392, sunY: 60 })}${bear({ cx: 240, cy: 292, shirt: '#0EA5E9', armL: [-34, -108], armR: [34, -108], armLCtrl: [-84, -132], armRCtrl: [84, -132], face: 'smile' })}<g fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowOrange)"><path d="M154 174 q -30 -22 -22 -62"/><path d="M326 174 q 30 -22 22 -62"/></g><g fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowBlue)" opacity=".8"><path d="M178 134 q -24 -10 -24 -32"/><path d="M302 134 q 24 -10 24 -32"/></g>`,
+  ],
+  'td-nghieng-luon': [
+    () => `${parkBg({ sunX: 82, sunY: 64 })}${bear({ cx: 240, cy: 292, shirt: '#EC4899', armL: [-44, -54], armR: [44, -54], armLCtrl: [-78, -86], armRCtrl: [78, -86], face: 'smile' })}`,
+    null,
+    () => `${parkBg({ sunX: 82, sunY: 64 })}${bear({ cx: 240, cy: 292, shirt: '#EC4899', armL: [-44, -54], armR: [44, -54], armLCtrl: [-78, -86], armRCtrl: [78, -86], eyes: 'closed', face: 'calm' })}${sparkle(344, 150, 7)}${sparkle(140, 190, 6, '#F9A8D4')}`,
+  ],
+  'td-cui-gap': [
+    () => `${parkBg({ sunX: 394, sunY: 62 })}${bear({ cx: 240, cy: 292, shirt: '#22C55E', face: 'smile' })}${sparkle(388, 226, 7)}`,
+    null,
+    () => `${parkBg({ sunX: 394, sunY: 62 })}${bear({ cx: 240, cy: 292, shirt: '#22C55E', eyes: 'closed', face: 'calm' })}<g fill="none" stroke="#22C55E" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 9" opacity=".7"><path d="M180 112 q -20 -40 10 -64"/><path d="M300 112 q 20 -40 -10 -64"/></g>${sparkle(388, 226, 7)}${sparkle(92, 232, 6, '#F9A8D4')}`,
+  ],
+  'td-giam-chan': [
+    () => `${parkBg({ sunX: 388, sunY: 66 })}<text x="108" y="118" font-size="34" font-weight="700" fill="#EC4899" font-family="Georgia, serif">♪</text>${bear({ cx: 240, cy: 292, shirt: '#8B5CF6', face: 'smile' })}<text x="142" y="164" font-size="24" font-weight="700" fill="#F97316" font-family="Georgia, serif">♫</text>`,
+    null,
+    () => `${parkBg({ sunX: 388, sunY: 66 })}<text x="108" y="118" font-size="34" font-weight="700" fill="#EC4899" font-family="Georgia, serif">♪</text>${bear({ cx: 240, cy: 292, shirt: '#8B5CF6', legR: [32, 12], legRCtrl: [48, -26], armL: [-64, -72], armR: [62, -48], armLCtrl: [-78, -64], armRCtrl: [72, -44], face: 'open' })}<g fill="none" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity=".85"><path d="M310 292 q 14 -8 28 -2"/><path d="M314 306 q 14 -8 28 -2"/></g><text x="142" y="164" font-size="24" font-weight="700" fill="#F97316" font-family="Georgia, serif">♫</text>`,
+  ],
+  'td-bat-nhay': [
+    () => `${parkBg({ sunX: 398, sunY: 62 })}${star5(78, 88, 20, '#FDE047')}${bear({ cx: 240, cy: 292, shirt: '#F43F5E', legL: [-30, 42], legR: [30, 42], legLCtrl: [-38, 20], legRCtrl: [38, 20], armL: [-58, -70], armR: [58, -70], armLCtrl: [-72, -46], armRCtrl: [72, -46], face: 'smile' })}<g fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M210 318 q 30 10 60 0"/></g>${sparkle(128, 260, 9)}${sparkle(356, 270, 8, '#F9A8D4')}`,
+    null,
+    () => `${parkBg({ sunX: 398, sunY: 62 })}${star5(78, 88, 20, '#FDE047')}${star5(428, 150, 14, '#F472B6')}${bear({ cx: 240, cy: 270, shirt: '#F43F5E', legL: [-38, 18], legR: [38, 18], legLCtrl: [-52, 0], legRCtrl: [52, 0], armL: [-48, -72], armR: [48, -72], armLCtrl: [-66, -112], armRCtrl: [66, -112], face: 'smile', shadowY: 334, shadowRx: 40 })}<g fill="#fff" opacity=".8"><circle cx="184" cy="322" r="10"/><circle cx="168" cy="326" r="6"/><circle cx="296" cy="322" r="10"/><circle cx="312" cy="326" r="6"/></g>${sparkle(128, 260, 9)}${sparkle(356, 270, 8, '#F9A8D4')}`,
+  ],
+  'td-tha-long': [
+    null,
+    () => `${parkBg({ sunX: 80, sunY: 66 })}${bear({ cx: 240, cy: 292, shirt: '#14B8A6', armL: [-78, -78], armR: [78, -78], armLCtrl: [-72, -104], armRCtrl: [72, -104], eyes: 'open', face: 'smile' })}<g fill="none" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M118 150 q -20 18 0 36"/><path d="M362 150 q 20 18 0 36"/></g>${sparkle(144, 250, 7)}${sparkle(366, 240, 6, '#F9A8D4')}`,
+    () => `${parkBg({ sunX: 80, sunY: 66 })}${bear({ cx: 240, cy: 292, shirt: '#14B8A6', eyes: 'closed', face: 'calm' })}<g fill="#86EFAC"><path d="M120 132 q 20 -14 34 2 q -20 14 -34 -2Z"/><path d="M366 108 q 18 -12 30 2 q -18 12 -30 -2Z" fill="#FDE047"/></g>${sparkle(144, 250, 7)}${sparkle(366, 240, 6, '#F9A8D4')}`,
+  ],
+  'td-tap-tho-bong': [
+    () => `${parkBg({ sunX: 86, sunY: 62 })}<circle cx="352" cy="126" r="32" fill="url(#bubble)" opacity=".9"/><ellipse cx="341" cy="114" rx="10" ry="6" fill="#fff" opacity=".6" transform="rotate(-28 341 114)"/><circle cx="306" cy="76" r="8" fill="#BAE6FD" opacity=".8"/><circle cx="400" cy="78" r="6" fill="#BAE6FD" opacity=".8"/>${bear({ cx: 222, cy: 300, shirt: '#60A5FA', legsFront: true, legL: [-36, 38], legR: [36, 38], legLCtrl: [-60, 16], legRCtrl: [60, 16], armL: [-14, -66], armR: [14, -66], armLCtrl: [-48, -84], armRCtrl: [48, -84], face: 'smile' })}${sparkle(286, 238, 7, '#F9A8D4')}`,
+    null,
+    () => `${parkBg({ sunX: 86, sunY: 62 })}<circle cx="352" cy="126" r="24" fill="url(#bubble)" opacity=".85"/><ellipse cx="343" cy="117" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-28 343 117)"/><circle cx="306" cy="76" r="8" fill="#BAE6FD" opacity=".8"/><circle cx="400" cy="78" r="6" fill="#BAE6FD" opacity=".8"/><path d="M304 160 q 20 16 42 4 q 16 -8 30 -4" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round" opacity=".8"/>${bear({ cx: 222, cy: 300, shirt: '#60A5FA', legsFront: true, legL: [-36, 38], legR: [36, 38], legLCtrl: [-60, 16], legRCtrl: [60, 16], armL: [-46, -30], armR: [46, -30], armLCtrl: [-64, -62], armRCtrl: [64, -62], eyes: 'closed', face: 'calm' })}${sparkle(360, 210, 8)}${sparkle(286, 238, 7, '#F9A8D4')}`,
+  ],
+  'tl-rua-tay': [
+    () => `${FX.ruaTay()}${waterStream(348)}${bear({ cx: 225, cy: 292, shirt: '#34D399', armL: [104, -92], armR: [128, -86], armLCtrl: [126, -132], armRCtrl: [146, -126], face: 'smile' })}${sparkle(300, 148, 8)}${sparkle(60, 240, 6, '#60A5FA')}`,
+    () => `${FX.ruaTay()}${bear({ cx: 225, cy: 292, shirt: '#34D399', armL: [-6, -78], armR: [30, -78], armLCtrl: [-56, -118], armRCtrl: [64, -118], face: 'smile' })}${foam(236, 212, 1.25)}${foam(208, 232, 0.75)}${sparkle(300, 148, 8)}${sparkle(420, 210, 6, '#F472B6')}`,
+    null,
+  ],
+  'tl-danh-rang': [
+    () => `${FX.danhRang()}${bear({ cx: 220, cy: 292, shirt: '#60A5FA', armR: [35, -88], armRCtrl: [70, -130], armL: [-58, -48], face: 'smile' })}<line x1="244" y1="198" x2="280" y2="158" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><circle cx="282" cy="156" r="7" fill="#fff"/><circle cx="292" cy="148" r="4" fill="#fff"/><circle cx="288" cy="164" r="4" fill="#BAE6FD"/>${sparkle(268, 132, 8)}${sparkle(160, 80, 6, '#F472B6')}`,
+    null,
+    () => `${FX.danhRang()}${bear({ cx: 220, cy: 292, shirt: '#60A5FA', armL: [-16, -134], armR: [20, -134], armLCtrl: [-58, -112], armRCtrl: [58, -112], eyes: 'closed', face: 'calm' })}<g><rect x="198" y="152" width="44" height="48" rx="12" fill="#60A5FA"/><path d="M242 168 q 18 0 18 12 q 0 12 -18 10" fill="none" stroke="#60A5FA" stroke-width="7"/><ellipse cx="220" cy="158" rx="18" ry="6" fill="#BAE6FD" opacity=".9"/></g>${hand(198, 176, 9)}${hand(242, 176, 9)}${sparkle(298, 130, 8)}`,
+  ],
+  'tl-rua-mat': [
+    () => `${FX.ruaMat()}${bear({ cx: 255, cy: 292, shirt: '#F472B6', armL: [-16, -58], armR: [16, -58], armLCtrl: [-58, -94], armRCtrl: [58, -94], face: 'smile' })}<g><rect x="224" y="228" width="62" height="34" rx="11" fill="#FDBA74"/><path d="M232 238h46M230 248h50" stroke="#fff" stroke-width="4" opacity=".65" stroke-linecap="round"/></g>${hand(239, 232, 9)}${hand(271, 232, 9)}<g fill="#7DD3FC" opacity=".85"><path d="M302 192 q 8 12 0 20 q -8 -8 0 -20Z"/><circle cx="320" cy="230" r="4"/><circle cx="206" cy="206" r="3"/></g>`,
+    null,
+    () => `${FX.ruaMat()}${bear({ cx: 255, cy: 292, shirt: '#F472B6', armL: [-30, -122], armR: [30, -122], armLCtrl: [-68, -140], armRCtrl: [68, -140], eyes: 'closed', face: 'calm' })}<g><rect x="212" y="140" width="86" height="46" rx="15" fill="#FDBA74"/><path d="M222 152h66M220 164h70M228 176h54" stroke="#fff" stroke-width="4" opacity=".65" stroke-linecap="round"/></g>${hand(210, 182, 10)}${hand(300, 182, 10)}${sparkle(360, 62, 7)}${sparkle(140, 140, 6, '#F472B6')}`,
+  ],
+  'tl-xuc-com': [
+    () => `${FX.xucCom()}${bear({ cx: 240, cy: 288, shirt: '#FBBF24', armL: [-55, -48], armR: [45, -70], armLCtrl: [-82, -84], armRCtrl: [80, -110], eyes: 'open', face: 'smile' })}${table(70, 252, 350, 16)}<g><ellipse cx="306" cy="242" rx="46" ry="15" fill="#60A5FA"/><ellipse cx="306" cy="238" rx="40" ry="12" fill="#fff"/><ellipse cx="306" cy="234" rx="30" ry="9" fill="#FEF3C7"/></g><g><ellipse cx="164" cy="244" rx="38" ry="11" fill="#fff"/><ellipse cx="164" cy="240" rx="32" ry="8" fill="#BBF7D0"/><circle cx="154" cy="238" r="5" fill="#22C55E"/><circle cx="172" cy="236" r="5" fill="#16A34A"/></g><g><rect x="380" y="206" width="24" height="30" rx="6" fill="#F472B6"/><ellipse cx="392" cy="244" rx="14" ry="6" fill="#F472B6" opacity=".9"/></g><path d="M276 226 q 10 6 16 16" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><ellipse cx="294" cy="244" rx="9" ry="6" fill="#E2E8F0"/>${sparkle(420, 160, 7)}${sparkle(120, 190, 6, '#F472B6')}`,
+    null,
+    () => `${FX.xucCom()}${bear({ cx: 240, cy: 288, shirt: '#FBBF24', armL: [-55, -48], armR: [16, -136], armLCtrl: [-82, -84], armRCtrl: [58, -152], face: 'open' })}${table(70, 252, 350, 16)}<g><ellipse cx="306" cy="242" rx="46" ry="15" fill="#60A5FA"/><ellipse cx="306" cy="238" rx="40" ry="12" fill="#fff"/><ellipse cx="306" cy="234" rx="30" ry="9" fill="#FEF3C7"/></g><g><ellipse cx="164" cy="244" rx="38" ry="11" fill="#fff"/><ellipse cx="164" cy="240" rx="32" ry="8" fill="#BBF7D0"/><circle cx="154" cy="238" r="5" fill="#22C55E"/><circle cx="172" cy="236" r="5" fill="#16A34A"/></g><path d="M256 160 q 20 -6 26 10" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><circle cx="284" cy="172" r="9" fill="#fff"/><circle cx="286" cy="168" r="4" fill="#FEF3C7"/><g><rect x="380" y="206" width="24" height="30" rx="6" fill="#F472B6"/><ellipse cx="392" cy="244" rx="14" ry="6" fill="#F472B6" opacity=".9"/></g>${sparkle(300, 130, 8)}${sparkle(150, 170, 6, '#F472B6')}`,
+  ],
+  'tl-uong-nuoc': [
+    () => `${FX.uongNuoc()}${table(250, 250, 218, 14)}<g transform="translate(268 196)"><path d="M0 0 q 30 -6 30 20 q 0 28 -25 30 h-20 q -16 0 -16 -18 q 0 -25 31 -32Z" fill="#93C5FD" stroke="#fff" stroke-width="4"/><path d="M25 16 q 22 2 20 16 q -2 13 -22 11" fill="none" stroke="#fff" stroke-width="5"/></g><g><path d="M322 182 q 0 24 12 34" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round"/><rect x="315" y="216" width="38" height="34" rx="9" fill="#60A5FA"/><path d="M353 228 q 14 0 14 9 q 0 9 -14 8" fill="none" stroke="#60A5FA" stroke-width="6"/><ellipse cx="334" cy="221" rx="15" ry="5" fill="#BAE6FD" opacity=".9"/></g>${bear({ cx: 190, cy: 292, shirt: '#FB923C', armR: [78, -86], armRCtrl: [92, -120], armL: [122, -70], armLCtrl: [136, -104], face: 'smile' })}${hand(268, 202, 9)}${hand(312, 222, 9)}${sparkle(300, 120, 8)}${sparkle(152, 150, 6, '#F472B6')}`,
+    () => `${FX.uongNuoc()}${bear({ cx: 220, cy: 292, shirt: '#FB923C', armL: [-8, -90], armR: [26, -90], armLCtrl: [-52, -120], armRCtrl: [62, -120], eyes: 'open', face: 'smile' })}<g><rect x="200" y="190" width="40" height="44" rx="11" fill="#60A5FA"/><path d="M240 204 q 16 0 16 11 q 0 11 -16 9" fill="none" stroke="#60A5FA" stroke-width="6"/><ellipse cx="220" cy="195" rx="16" ry="5" fill="#BAE6FD" opacity=".9"/></g>${hand(200, 212, 9)}${hand(240, 212, 9)}${sparkle(300, 120, 8)}${sparkle(152, 150, 6, '#F472B6')}`,
+    null,
+  ],
+  'tl-mac-ao': [
+    () => `${FX.macAo()}${bear({ cx: 215, cy: 292, shirt: '#60A5FA', armL: [-18, -60], armR: [18, -60], armLCtrl: [-58, -96], armRCtrl: [58, -96], face: 'smile' })}<g><path d="M196 232 q 19 -10 38 0 l 8 12 l -10 5 l -2 -7 v 24 h -30 v -24 l -2 7 l -10 -5Z" fill="#F472B6" stroke="#fff" stroke-width="2"/></g>${sparkle(122, 100, 7)}${sparkle(148, 220, 6, '#F472B6')}`,
+    () => `${FX.macAo()}${bear({ cx: 215, cy: 292, shirt: '#60A5FA', armL: [-60, -170], armR: [58, -80], armLCtrl: [-78, -128], armRCtrl: [72, -112], face: 'smile' })}<g fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowOrange)" opacity=".85"><path d="M150 150 q -18 -30 4 -56"/></g>${sparkle(122, 100, 7)}${sparkle(128, 230, 6, '#F472B6')}`,
+    null,
+  ],
+  'tl-xo-dep': [
+    () => `${FX.xoDep()}${bear({ cx: 215, cy: 246, shirt: '#34D399', legL: [-34, 38], legR: [34, 38], legLCtrl: [-54, 18], legRCtrl: [54, 18], armL: [-32, 12], armR: [34, 8], armLCtrl: [-66, -32], armRCtrl: [66, -36], face: 'smile', shadow: false, shoe: '#E8B07A' })}${sandal(356, 310, -6, '#F472B6')}${sandal(404, 314, 5, '#F472B6')}${sparkle(124, 216, 7)}${sparkle(330, 200, 6, '#60A5FA')}`,
+    null,
+    () => `${FX.xoDep()}${bear({ cx: 360, cy: 292, shirt: '#34D399', armL: [-58, -48], armR: [58, -48], face: 'smile' })}${sandal(335, 338, -4, '#F59E0B')}${sandal(385, 338, 4, '#F59E0B')}${sparkle(300, 160, 8)}${sparkle(420, 210, 6, '#F472B6')}`,
+  ],
+  'tl-cat-do': [
+    () => `${FX.catDo()}${bear({ cx: 188, cy: 292, shirt: '#F472B6', armL: [-44, -54], armR: [44, -54], armLCtrl: [-78, -86], armRCtrl: [78, -86], face: 'smile' })}<g transform="translate(322 252)"><path d="M0 8 h124 l -12 78 h -100 Z" fill="#FBBF24" stroke="#D97706" stroke-width="4"/><path d="M8 28h112M12 50h104M16 70h96" stroke="#D97706" stroke-width="3" opacity=".55"/><path d="M30 8 q 32 -34 64 0" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round"/></g><circle cx="292" cy="322" r="18" fill="#60A5FA"/><rect x="236" y="330" width="26" height="26" rx="5" fill="#FDE047" transform="rotate(20 249 343)"/>${sparkle(430, 160, 8)}${sparkle(170, 110, 6, '#60A5FA')}`,
+    null,
+    () => `${FX.catDo()}${bear({ cx: 188, cy: 292, rot: -4, shirt: '#F472B6', armR: [80, -58], armRCtrl: [98, -96], armL: [-58, -46], face: 'smile' })}<rect x="252" y="222" width="34" height="34" rx="7" fill="#34D399" transform="rotate(14 269 239)"/>${sparkle(256, 206, 7)}<g transform="translate(322 252)"><path d="M0 8 h124 l -12 78 h -100 Z" fill="#FBBF24" stroke="#D97706" stroke-width="4"/><path d="M8 28h112M12 50h104M16 70h96" stroke="#D97706" stroke-width="3" opacity=".55"/><path d="M30 8 q 32 -34 64 0" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="50" r="16" fill="#F472B6"/><circle cx="76" cy="46" r="14" fill="#34D399"/><rect x="92" y="42" width="20" height="20" rx="4" fill="#60A5FA" transform="rotate(-12 102 52)"/></g><circle cx="292" cy="322" r="18" fill="#60A5FA"/><rect x="236" y="330" width="26" height="26" rx="5" fill="#FDE047" transform="rotate(20 249 343)"/>${sparkle(430, 160, 8)}${sparkle(170, 110, 6, '#60A5FA')}${sparkle(350, 200, 7)}`,
+  ],
+  'tl-ve-sinh': [
+    () => `${FX.veSinh()}${bear({ cx: 168, cy: 292, shirt: '#A78BFA', armR: [34, -154], armRCtrl: [62, -176], armL: [-32, -50], eyes: 'open', face: 'smile' })}<g><path d="M294 72 q 38 -18 76 0 q 16 8 0 18 q -38 18 -76 0 q -16 -10 0 -18Z" fill="#fff" stroke="#E2E8F0" stroke-width="3"/><circle cx="316" cy="81" r="5" fill="#CBD5E1"/><circle cx="334" cy="81" r="5" fill="#CBD5E1"/><circle cx="352" cy="81" r="5" fill="#CBD5E1"/></g>${sparkle(300, 160, 8)}${sparkle(150, 150, 6, '#F472B6')}`,
+    null,
+    () => `${FX.veSinh()}<rect x="10" y="222" width="150" height="14" rx="7" fill="#E2E8F0"/><ellipse cx="85" cy="222" rx="46" ry="9" fill="#BAE6FD" stroke="#fff" stroke-width="3"/><path d="M86 222v-32 q0 -12 12 -12 h8" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>${bear({ cx: 165, cy: 292, shirt: '#A78BFA', armL: [-60, -92], armR: [10, -92], armLCtrl: [-80, -116], armRCtrl: [38, -112], eyes: 'closed', face: 'calm' })}${foam(164, 208, 0.9)}${sparkle(300, 160, 8)}${sparkle(232, 130, 6, '#F472B6')}${sparkle(440, 210, 6, '#34D399')}`,
+  ],
+};
+
+function stripSvgDocument(svg) {
+  return svg
+    .replace(/^\s*<\?xml[^>]*\?>\s*/i, '')
+    .replace(/^\s*<svg[^>]*>/i, '')
+    .replace(/<\/svg>\s*$/i, '');
 }
-console.log(`Generated ${files.length} activity cards -> ${OUT_DIR}`);
+
+const STEP_SCENES = {};
+for (const id of Object.keys(SCENES)) {
+  STEP_SCENES[id] = EXTRA_STEPS[id].map((fn) => (fn ? fn() : stripSvgDocument(SCENES[id]())));
+}
+
+const stepBadge = (n) => `<g><circle cx="36" cy="36" r="23" fill="#fff" opacity=".96"/><text x="36" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="800" fill="#be185d">${n}</text></g>`;
+
+function compositeSvg(id, bodies) {
+  const cells = bodies.map((body, i) => {
+    const x = i % 2 === 0 ? 15 : 245;
+    const y = i < 2 ? 10 : 185;
+    return `<svg x="${x}" y="${y}" width="220" height="165" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid meet">${body}</svg><g transform="translate(${x + 8} ${y + 8})"><circle r="18" fill="#fff" opacity=".96"/><text y="8" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="800" fill="#be185d">${i + 1}</text></g><rect x="${x - 2}" y="${y - 2}" width="224" height="169" rx="10" fill="none" stroke="#fff" stroke-width="4"/>`;
+  }).join('');
+  const fourth = `<g transform="translate(245 185)"><rect width="220" height="165" rx="18" fill="#FFF1F2"/><circle cx="110" cy="58" r="34" fill="#fff"/><text x="110" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#be185d">3 bước</text><text x="110" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#9d174d">Cùng Bé Gấu nhé!</text><circle cx="48" cy="132" r="5" fill="#F472B6"/><circle cx="72" cy="132" r="5" fill="#60A5FA"/><circle cx="96" cy="132" r="5" fill="#34D399"/><circle cx="120" cy="132" r="5" fill="#FBBF24"/><circle cx="144" cy="132" r="5" fill="#A78BFA"/><circle cx="168" cy="132" r="5" fill="#FB923C"/></g>`;
+  return wrap(id, `<rect width="480" height="360" fill="#fff7fb"/>${cells}${fourth}`);
+}
+
+for (const id of Object.keys(STEP_SCENES)) {
+  const bodies = STEP_SCENES[id];
+  bodies.forEach((body, i) => {
+    const svg = wrap(`${id} - bước ${i + 1}`, `${stepBadge(i + 1)}${body}`);
+    fs.writeFileSync(path.join(OUT_DIR, `${id}-s${i + 1}.svg`), svg, 'utf-8');
+  });
+  fs.writeFileSync(path.join(OUT_DIR, `${id}.svg`), compositeSvg(id, bodies), 'utf-8');
+}
+console.log(`Generated ${Object.keys(STEP_SCENES).length * 4} SVG files (18 bìa 3 bước + 54 bước) -> ${OUT_DIR}`);

@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <header class="topbar">
@@ -96,17 +96,20 @@
           <span class="yoga-timer" id="yogaTimer">15s</span>
         </div>
         <div class="yoga-visual" id="yogaVisual"></div>
+        <div class="step-now" id="yogaStepLabel"></div>
+        <div class="step-strip" id="stepStrip" aria-label="Các bước của hoạt động"></div>
         <p class="yoga-guide" id="yogaGuide"></p>
         <div class="yoga-actions">
-          <button class="btn-main" id="btnSpeakYoga" type="button">🔊 Nghe hướng dẫn</button>
-          <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu tập 15 giây</button>
+          <button class="btn-main" id="btnSpeakYoga" type="button">🔊 Nghe bước này</button>
+          <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu bước 1</button>
+          <button class="btn-next" id="btnNextStep" type="button">Bước tiếp theo →</button>
         </div>
       </div>
       <div class="activity-section">
         <div class="activity-section-head">
           <div>
             <h2>🌞 Thể dục buổi sáng</h2>
-            <p>9 động tác kèm thẻ minh họa Bé Gấu — bấm vào thẻ để xem tranh lớn, nghe hướng dẫn và tập cùng bé.</p>
+            <p>9 động tác, mỗi động tác gồm 3 bước nhỏ — bấm vào thẻ để xem tranh từng bước, nghe hướng dẫn và tập cùng bé.</p>
           </div>
         </div>
         <div class="yoga-grid" id="yogaGrid"></div>
@@ -115,7 +118,7 @@
         <div class="activity-section-head">
           <div>
             <h2>🧸 Bé tự lập mỗi ngày</h2>
-            <p>9 hoạt động rèn nếp tự lập: rửa tay, đánh răng, xúc cơm, mặc áo, xỏ dép, cất đồ chơi… Bé làm cùng ba mẹ mỗi ngày nhé!</p>
+            <p>9 hoạt động rèn nếp tự lập: rửa tay, đánh răng, xúc cơm, mặc áo, xỏ dép, cất đồ chơi… mỗi hoạt động gồm 3 bước nhỏ, bé làm cùng ba mẹ mỗi ngày nhé!</p>
           </div>
         </div>
         <div class="yoga-grid" id="selfCareGrid"></div>
@@ -124,6 +127,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=13"></script>
+  <script type="module" src="./src/app.js?v=14"></script>
 </body>
 </html>

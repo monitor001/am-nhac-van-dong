@@ -337,3 +337,101 @@ export const SELF_CARE_ACTIVITIES = [
     guide: 'Khi cần đi vệ sinh, bé nói với ba mẹ rồi tự vào đúng chỗ. Bé kéo quần cẩn thận, đi xong thì xả nước, rửa tay thật sạch và lau khô nhé!',
   },
 ];
+
+// Mỗi hoạt động gồm 3 hành động nhỏ (bước) để trẻ làm theo từng bước.
+const STEP_PLANS = {
+  'td-vuon-tho': [
+    { title: 'Đứng thẳng, thả lỏng vai', text: 'Bé đứng hai chân rộng bằng vai, hai tay buông tự nhiên và thả lỏng vai.' },
+    { title: 'Hít vào thật sâu bằng mũi', text: 'Bé khép môi, hít một hơi thật sâu bằng mũi, bụng phồng nhẹ lên.' },
+    { title: 'Chúm môi thổi nơ bay', text: 'Bé chúm môi thổi nhẹ ra như đang thổi chiếc nơ bay, lặp lại 4–6 lần.' },
+  ],
+  'td-tay-cao': [
+    { title: 'Đứng chân rộng bằng vai', text: 'Bé đứng thẳng, hai chân rộng bằng vai, hai tay buông tự nhiên.' },
+    { title: 'Đưa hai tay lên cao', text: 'Bé đưa hai tay lên cao qua đầu, vươn người thật thẳng.' },
+    { title: 'Hạ tay chậm, thở ra', text: 'Bé hạ tay thật chậm, thở ra nhẹ nhàng rồi lặp lại 4–6 lần.' },
+  ],
+  'td-xoay-vai': [
+    { title: 'Đặt tay lên vai', text: 'Bé đặt nhẹ hai bàn tay lên vai, hai khuỷu tay mở ra.' },
+    { title: 'Xoay vai ra trước', text: 'Bé xoay tròn hai vai ra phía trước 4 nhịp.' },
+    { title: 'Xoay vai ra sau', text: 'Bé xoay ngược ra sau 4 nhịp rồi thả lỏng hai tay.' },
+  ],
+  'td-nghieng-luon': [
+    { title: 'Chống hông, đứng rộng bằng vai', text: 'Bé đứng hai chân rộng bằng vai, chống hai tay vào hông.' },
+    { title: 'Nghiêng trái rồi sang phải', text: 'Bé nghiêng người sang trái rồi sang phải thật nhịp nhàng.' },
+    { title: 'Trở về giữa, thả lỏng', text: 'Bé trở về giữa, thả lỏng vai và hít thở đều.' },
+  ],
+  'td-cui-gap': [
+    { title: 'Đứng thẳng, hít vào', text: 'Bé đứng thẳng, hai chân sát nhau và hít vào nhẹ nhàng.' },
+    { title: 'Cúi chạm đầu gối', text: 'Bé cúi người về phía trước, đưa hai tay chạm nhẹ đầu gối.' },
+    { title: 'Thở ra, đứng lên chậm', text: 'Bé thở ra và đứng lên thật chậm, lặp lại 4–5 lần.' },
+  ],
+  'td-giam-chan': [
+    { title: 'Đứng thẳng, thả lỏng tay', text: 'Bé đứng thẳng, hai tay thả lỏng và chuẩn bị bước.' },
+    { title: 'Nâng gối trái, đánh tay phải', text: 'Bé nâng đầu gối chân trái lên, đánh tay phải ra trước.' },
+    { title: 'Đổi chân phải, đánh tay trái', text: 'Bé đổi chân phải, đánh tay trái rồi đi đều 10–15 nhịp.' },
+  ],
+  'td-bat-nhay': [
+    { title: 'Khuỵu nhẹ đầu gối', text: 'Bé đứng chân rộng bằng vai, nhún nhẹ đầu gối, hai tay đưa ra sau.' },
+    { title: 'Bật nhảy lên, tay đưa cao', text: 'Bé bật nhảy lên tại chỗ, hai tay đưa cao qua đầu.' },
+    { title: 'Tiếp đất nhẹ, khuỵu gối', text: 'Bé tiếp đất nhẹ bằng mũi chân, khuỵu gối rồi lặp 5–8 lần.' },
+  ],
+  'td-tha-long': [
+    { title: 'Đứng thoải mái, nhắm mắt', text: 'Bé đứng thoải mái, nhắm mắt và hít thở đều.' },
+    { title: 'Rũ tay, lắc chân', text: 'Bé rũ nhẹ hai cánh tay và lắc nhẹ hai chân.' },
+    { title: 'Hít thở chậm, kết thúc', text: 'Bé hít thở chậm và kết thúc buổi tập thật nhẹ nhàng.' },
+  ],
+  'td-tap-tho-bong': [
+    { title: 'Ngồi thẳng, tay đặt lên bụng', text: 'Bé ngồi thẳng, hai chân khoanh nhẹ, hai tay đặt lên bụng.' },
+    { title: 'Hít vào, bụng phồng lên', text: 'Bé hít vào thật sâu, bụng phồng lên như quả bóng.' },
+    { title: 'Thở ra, bụng xẹp xuống', text: 'Bé thở ra thật chậm, bụng xẹp xuống, lặp 4–5 lần.' },
+  ],
+  'tl-rua-tay': [
+    { title: 'Xắn tay áo, làm ướt tay', text: 'Bé xắn tay áo, làm ướt hai bàn tay dưới vòi nước.' },
+    { title: 'Xoa xà phòng tạo bọt', text: 'Bé xoa xà phòng tạo bọt và chà lòng bàn tay, mu bàn tay, kẽ ngón.' },
+    { title: 'Rửa sạch, lau khô', text: 'Bé rửa sạch dưới nước rồi lau khô bằng khăn riêng.' },
+  ],
+  'tl-danh-rang': [
+    { title: 'Lấy kem vừa đủ', text: 'Bé lấy một lượng kem đánh răng vừa đủ lên bàn chải.' },
+    { title: 'Chải mặt ngoài, mặt trong', text: 'Bé chải mặt ngoài, mặt trong theo vòng tròn nhẹ nhàng.' },
+    { title: 'Chải mặt nhai, súc miệng', text: 'Bé chải mặt nhai, súc miệng sạch và cất bàn chải đúng chỗ.' },
+  ],
+  'tl-rua-mat': [
+    { title: 'Làm ướt khăn nhỏ', text: 'Bé làm ướt khăn nhỏ bằng nước sạch.' },
+    { title: 'Lau mắt, mũi, miệng', text: 'Bé lau nhẹ hai mắt, mũi và miệng.' },
+    { title: 'Lau má, trán rồi treo khăn', text: 'Bé lau hai bên má, trán rồi vắt khăn và treo lên giá.' },
+  ],
+  'tl-xuc-com': [
+    { title: 'Ngồi thẳng, giữ bát', text: 'Bé ngồi thẳng, một tay giữ bát, một tay cầm thìa.' },
+    { title: 'Xúc từng thìa cơm nhỏ', text: 'Bé xúc từng thìa cơm nhỏ vừa miệng.' },
+    { title: 'Đưa lên miệng, nhai kỹ', text: 'Bé đưa thìa lên miệng, nhai thật kỹ rồi cất thìa vào bát.' },
+  ],
+  'tl-uong-nuoc': [
+    { title: 'Rót nước vừa đủ', text: 'Bé rót nước vừa đủ từ bình nhỏ vào cốc của mình.' },
+    { title: 'Cầm cốc bằng hai tay', text: 'Bé cầm cốc bằng hai tay và đưa lên miệng.' },
+    { title: 'Uống từng ngụm, đặt cốc lại', text: 'Bé uống từng ngụm nhỏ rồi đặt cốc lại chỗ cũ.' },
+  ],
+  'tl-mac-ao': [
+    { title: 'Đặt áo trước bụng', text: 'Bé đặt áo trước bụng và tìm hai ống tay.' },
+    { title: 'Luồn từng tay vào ống', text: 'Bé luồn từng cánh tay vào ống tay.' },
+    { title: 'Kéo áo xuống, cài cúc', text: 'Bé kéo áo xuống, vuốt phẳng và cài cúc nếu có.' },
+  ],
+  'tl-xo-dep': [
+    { title: 'Đặt dép đúng chiều', text: 'Bé đặt dép đúng chiều, chọn chân trái, chân phải.' },
+    { title: 'Xỏ chân, kéo quai', text: 'Bé xỏ chân vào dép, kéo quai cho chắc.' },
+    { title: 'Bước thử vài bước', text: 'Bé bước thử vài bước cho chắc chắn.' },
+  ],
+  'tl-cat-do': [
+    { title: 'Chọn đúng giỏ, hộp', text: 'Bé chọn đúng giỏ, hộp để cất đồ chơi.' },
+    { title: 'Phân loại đồ chơi', text: 'Bé phân loại sách, bóng và đồ chơi nhỏ.' },
+    { title: 'Cất từng món, kiểm tra lại', text: 'Bé cất từng món vào đúng chỗ và kiểm tra lại góc chơi.' },
+  ],
+  'tl-ve-sinh': [
+    { title: 'Nói với ba mẹ', text: 'Bé nói với ba mẹ khi cần đi vệ sinh.' },
+    { title: 'Vào đúng chỗ, kéo quần', text: 'Bé vào đúng chỗ và kéo quần cẩn thận.' },
+    { title: 'Xả nước, rửa tay thật sạch', text: 'Bé xả nước, rửa tay thật sạch và lau khô.' },
+  ],
+};
+
+for (const item of [...YOGA_POSES, ...SELF_CARE_ACTIVITIES]) {
+  item.steps = STEP_PLANS[item.id] || [];
+}
