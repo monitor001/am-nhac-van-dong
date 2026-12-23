@@ -367,7 +367,6 @@ function renderRhymes() {
       <p class="rhyme-tip">💡 ${r.tip}</p>
       <div class="rhyme-actions">
         <button class="btn-main" data-speak-rhyme="${r.id}" type="button">🔊 Nghe đọc đồng dao</button>
-        <button class="btn-green" data-clap="${r.id}" type="button">👏 Gõ nhịp</button>
       </div>
     </article>
   `).join('');
@@ -382,10 +381,6 @@ function renderRhymes() {
         showToast(`⭐ Bé vừa nghe xong bài ${r.title}!`);
       }, state.rhymeRate);
     });
-  });
-
-  $$('[data-clap]', $('#rhymeGrid')).forEach((btn) => {
-    btn.addEventListener('click', () => playDrum('clap'));
   });
 }
 
