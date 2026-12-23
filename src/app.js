@@ -1,7 +1,14 @@
-import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES } from './data.js?v=8';
+import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES, SELF_CARE_ACTIVITIES } from './data.js?v=9';
 
 const STORAGE_KEY = 'am-nhac-van-dong-v1';
-const VALID_DONE_IDS = new Set([...FOLK_RHYMES, ...YOGA_POSES].map((x) => x.id));
+const EXERCISE_ACTIVITIES = YOGA_POSES.map((p) => ({
+  ...p,
+  kind: 'exercise',
+  seconds: p.breathing ? 24 : (p.seconds || 15),
+}));
+const SELF_CARE = SELF_CARE_ACTIVITIES.map((p) => ({ ...p, kind: 'selfcare' }));
+const ACTIVITIES = [...EXERCISE_ACTIVITIES, ...SELF_CARE];
+const VALID_DONE_IDS = new Set([...FOLK_RHYMES.map((x) => x.id), ...ACTIVITIES.map((x) => x.id)]);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -258,7 +265,7 @@ function showToast(msg) {
 }
 
 function updateTopProgress() {
-  const total = FOLK_RHYMES.length + YOGA_POSES.length;
+  const total = FOLK_RHYMES.length + ACTIVITIES.length;
   $('#topProgress').textContent = `${state.doneIds.length}/${total}`;
 }
 
@@ -384,25 +391,41 @@ function renderRhymes() {
   });
 }
 
-function renderYogaGrid() {
-  $('#yogaGrid').innerHTML = YOGA_POSES.map((y) => `
-    <article class="yoga-card ${state.doneIds.includes(y.id) ? 'done' : ''}" data-yoga="${y.id}" role="button" tabindex="0">
-      <div class="yoga-emoji">${y.emoji}</div>
-      <h3>${y.title}</h3>
-      <p style="color:var(--muted);font-size:0.9rem;">${y.short}</p>
-      <div style="font-weight:800;color:#15803d;">${state.doneIds.includes(y.id) ? '⭐ Đã tập xong' : 'Bấm để tập cùng bé →'}</div>
-    </article>
-  `).join('');
+function renderActivityGrid(selector, items) {
+  const grid = $(selector);
+  if (!grid) return;
+  grid.innerHTML = items.map((a) => {
+    const done = state.doneIds.includes(a.id);
+    const tag = a.kind === 'selfcare' ? '🧸 Tự lập' : '🤸 Thể dục';
+    return `
+    <article class="yoga-card activity-card ${done ? 'done' : ''}" data-activity="${a.id}" role="button" tabindex="0" aria-label="${a.title}">
+      <div class="activity-art">
+        <img src="./assets/cards/${a.id}.svg" alt="${a.title}" loading="lazy" />
+        <span class="activity-tag">${tag}</span>
+        ${done ? '<span class="activity-star" aria-label="Đã hoàn thành">⭐</span>' : ''}
+      </div>
+      <div class="activity-body">
+        <h3>${a.title}</h3>
+        <p>${a.short}</p>
+        <div class="activity-cta">${done ? '⭐ Đã hoàn thành' : 'Bấm để bắt đầu →'}</div>
+      </div>
+    </article>`;
+  }).join('');
 
-  $$('.yoga-card', $('#yogaGrid')).forEach((card) => {
-    card.addEventListener('click', () => openYoga(card.dataset.yoga));
+  $$('.yoga-card', grid).forEach((card) => {
+    card.addEventListener('click', () => openYoga(card.dataset.activity));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openYoga(card.dataset.yoga);
+        openYoga(card.dataset.activity);
       }
     });
   });
+}
+
+function renderActivityGrids() {
+  renderActivityGrid('#yogaGrid', EXERCISE_ACTIVITIES);
+  renderActivityGrid('#selfCareGrid', SELF_CARE);
 }
 
 function stopBreathingAnim() {
@@ -413,17 +436,19 @@ function stopBreathingAnim() {
 }
 
 function openYoga(id) {
-  const pose = YOGA_POSES.find((y) => y.id === id);
+  const pose = ACTIVITIES.find((y) => y.id === id);
   if (!pose) return;
   clearInterval(state.yogaInterval);
   stopBreathingAnim();
   stopVoice();
   state.activeYoga = pose;
-  state.yogaSec = pose.breathing ? 24 : 15;
+  state.yogaSec = pose.seconds || (pose.breathing ? 24 : 15);
   $('#yogaStage').hidden = false;
+  $('#yogaStage').dataset.kind = pose.kind;
   $('#yogaTitle').textContent = `${pose.emoji} ${pose.title}`;
+  const art = `<img class="stage-art" src="./assets/cards/${pose.id}.svg" alt="${pose.title}" />`;
   if (pose.breathing) {
-    $('#yogaVisual').innerHTML = `
+    $('#yogaVisual').innerHTML = `${art}
       <div class="breath-wrap">
         <div class="breath-circle" id="breathCircle">Hít vào...</div>
       </div>
@@ -440,7 +465,7 @@ function openYoga(id) {
     setTimeout(toggle, 120);
     state.breathInterval = setInterval(toggle, 4000);
   } else {
-    $('#yogaVisual').textContent = pose.emoji;
+    $('#yogaVisual').innerHTML = art;
   }
   $('#yogaGuide').textContent = pose.guide;
   $('#yogaTimer').textContent = `${state.yogaSec}s`;
@@ -505,15 +530,17 @@ function bindEvents() {
 
   $('#btnSpeakYoga').addEventListener('click', () => {
     if (!state.activeYoga) return;
-    speakAudio(`yoga-${state.activeYoga.id}`, `${state.activeYoga.title}. ${state.activeYoga.guide}`);
+    const key = `${state.activeYoga.kind === 'selfcare' ? 'selfcare' : 'yoga'}-${state.activeYoga.id}`;
+    speakAudio(key, `${state.activeYoga.title}. ${state.activeYoga.guide}`);
   });
 
   $('#btnStartYogaTimer').addEventListener('click', () => {
     if (!state.activeYoga) return;
     clearInterval(state.yogaInterval);
-    state.yogaSec = state.activeYoga.breathing ? 24 : 15;
+    state.yogaSec = state.activeYoga.seconds || (state.activeYoga.breathing ? 24 : 15);
     $('#yogaTimer').textContent = `${state.yogaSec}s`;
-    speakAudio(`yoga-${state.activeYoga.id}`, `${state.activeYoga.title}. ${state.activeYoga.guide}`);
+    const key = `${state.activeYoga.kind === 'selfcare' ? 'selfcare' : 'yoga'}-${state.activeYoga.id}`;
+    speakAudio(key, `${state.activeYoga.title}. ${state.activeYoga.guide}`);
     state.yogaInterval = setInterval(() => {
       state.yogaSec -= 1;
       $('#yogaTimer').textContent = `${state.yogaSec}s`;
@@ -521,7 +548,7 @@ function bindEvents() {
         clearInterval(state.yogaInterval);
         playDrum('bell');
         markDone(state.activeYoga.id);
-        renderYogaGrid();
+        renderActivityGrids();
         showToast(`🎉 Hoan hô! Bé tập xong bài ${state.activeYoga.title}!`);
       }
     }, 1000);
@@ -531,5 +558,5 @@ function bindEvents() {
 updateTopProgress();
 renderPiano();
 renderRhymes();
-renderYogaGrid();
+renderActivityGrids();
 bindEvents();

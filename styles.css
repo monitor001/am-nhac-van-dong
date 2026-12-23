@@ -336,16 +336,45 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .btn-green { background: #15803d; color: #fff; }
 .btn-back { background: #f3f4f6; border: 1.5px solid #d1d5db; }
 
-.yoga-card { cursor: pointer; text-align: center; transition: transform 0.16s ease; }
-.yoga-card:hover { transform: translateY(-3px); border-color: #22c55e; }
-.yoga-emoji { font-size: 3rem; }
+.yoga-card { cursor: pointer; text-align: left; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+.yoga-card:hover { transform: translateY(-4px); border-color: #f472b6; box-shadow: 0 14px 32px rgba(190, 24, 93, 0.15); }
+.activity-card { padding: 0; gap: 0; overflow: hidden; display: flex; flex-direction: column; }
+.activity-art { position: relative; aspect-ratio: 4 / 3; background: #e0f2fe; overflow: hidden; }
+.activity-art img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.015); transition: transform 0.28s ease; }
+.yoga-card:hover .activity-art img { transform: scale(1.045); }
+.activity-tag {
+  position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94); color: #9d174d; font-size: 0.74rem; font-weight: 800;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+}
+.activity-star {
+  position: absolute; right: 10px; top: 10px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: #fef08a; font-size: 1rem;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+}
+.activity-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.activity-body h3 { margin: 0; font-size: 1.06rem; line-height: 1.35; color: #9d174d; }
+.activity-body p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; flex: 1; }
+.activity-cta { margin-top: 4px; font-weight: 800; font-size: 0.86rem; color: #15803d; }
+.activity-section { margin-top: 20px; }
+.activity-section + .activity-section { margin-top: 30px; }
+.activity-section-head { display: flex; align-items: flex-end; gap: 10px; margin: 4px 2px 12px; }
+.activity-section-head h2 { margin: 0 0 4px; font-size: 1.24rem; color: #be185d; }
+.activity-section-head p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 .yoga-stage { margin-bottom: 16px; text-align: center; }
 .yoga-stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .yoga-timer {
   padding: 6px 14px; border-radius: 999px; background: #dcfce7; color: #166534;
   font-weight: 800; font-size: 1.1rem;
 }
-.yoga-visual { font-size: 5rem; padding: 18px; background: #f0fdf4; border-radius: 18px; margin-bottom: 12px; }
+.yoga-visual { padding: 0; background: transparent; border-radius: 18px; margin-bottom: 12px; overflow: hidden; }
+.yoga-visual .stage-art {
+  width: 100%; max-width: 640px; height: auto; display: block; margin: 0 auto;
+  border-radius: 18px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+.yoga-stage[data-kind="selfcare"] { background: linear-gradient(180deg, #ffffff, #f5fbff); }
+.yoga-stage[data-kind="exercise"] { background: linear-gradient(180deg, #ffffff, #f7fee7); }
+.yoga-stage .breath-wrap { padding: 12px 0 4px; }
 .yoga-guide { font-size: 1.08rem; font-weight: 700; max-width: 620px; margin: 0 auto 16px; }
 .yoga-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 

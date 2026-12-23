@@ -5,11 +5,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Âm Nhạc, Đồng Dao &amp; Vận Động — Cho Bé Mầm Non</title>
-  <meta name="description" content="Đàn cầu vồng 12 nốt âm thanh nhạc cụ thật với 47 bài thiếu nhi Việt Nam có lời hát, 30 bài đồng dao VieNeu-TTS và 9 bài tập thể dục – tập thở cho trẻ mầm non." />
+  <meta name="description" content="Đàn cầu vồng 12 nốt âm thanh nhạc cụ thật với 47 bài thiếu nhi Việt Nam có lời hát, 30 bài đồng dao VieNeu-TTS, 9 bài tập thể dục – tập thở và 9 hoạt động Bé Tự Lập có thẻ minh họa cho trẻ mầm non." />
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <header class="topbar">
@@ -22,7 +22,7 @@
     </div>
     <div class="stat-pill" title="Tiến độ hoàn thành">
       <span aria-hidden="true">🏆</span>
-      <span id="topProgress">0/39</span>
+      <span id="topProgress">0/48</span>
     </div>
   </header>
 
@@ -30,7 +30,7 @@
     <nav class="tabs" role="tablist" aria-label="Chọn hoạt động">
       <button class="tab-btn active" data-tab="piano" role="tab" aria-selected="true" type="button">🎹 Đàn Cầu Vồng</button>
       <button class="tab-btn" data-tab="rhymes" role="tab" aria-selected="false" type="button">🏮 30 Đồng Dao VN</button>
-      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 9 Thể Dục &amp; Tập Thở</button>
+      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 Thể Dục &amp; Tự Lập</button>
     </nav>
 
     <!-- TAB 1: ĐÀN CẦU VỒNG & NHẠC CỤ -->
@@ -87,7 +87,7 @@
       <div class="rhyme-grid" id="rhymeGrid"></div>
     </section>
 
-    <!-- TAB 3: 8 BÀI TẬP THỂ DỤC CHO TRẺ NHỎ -->
+    <!-- TAB 3: 9 BÀI THỂ DỤC + 9 HOẠT ĐỘNG BÉ TỰ LẬP -->
     <section class="panel" id="panelYoga" hidden>
       <div class="yoga-stage" id="yogaStage" hidden>
         <div class="yoga-stage-head">
@@ -102,11 +102,28 @@
           <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu tập 15 giây</button>
         </div>
       </div>
-      <div class="yoga-grid" id="yogaGrid"></div>
+      <div class="activity-section">
+        <div class="activity-section-head">
+          <div>
+            <h2>🌞 Thể dục buổi sáng</h2>
+            <p>9 động tác kèm thẻ minh họa Bé Gấu — bấm vào thẻ để xem tranh lớn, nghe hướng dẫn và tập cùng bé.</p>
+          </div>
+        </div>
+        <div class="yoga-grid" id="yogaGrid"></div>
+      </div>
+      <div class="activity-section">
+        <div class="activity-section-head">
+          <div>
+            <h2>🧸 Bé tự lập mỗi ngày</h2>
+            <p>9 hoạt động rèn nếp tự lập: rửa tay, đánh răng, xúc cơm, mặc áo, xỏ dép, cất đồ chơi… Bé làm cùng ba mẹ mỗi ngày nhé!</p>
+          </div>
+        </div>
+        <div class="yoga-grid" id="selfCareGrid"></div>
+      </div>
     </section>
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=12"></script>
+  <script type="module" src="./src/app.js?v=13"></script>
 </body>
 </html>
