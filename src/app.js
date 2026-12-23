@@ -9,6 +9,22 @@ const EXERCISE_ACTIVITIES = YOGA_POSES.map((p) => ({
 const SELF_CARE = SELF_CARE_ACTIVITIES.map((p) => ({ ...p, kind: 'selfcare' }));
 const ACTIVITIES = [...EXERCISE_ACTIVITIES, ...SELF_CARE];
 const VALID_DONE_IDS = new Set([...FOLK_RHYMES.map((x) => x.id), ...ACTIVITIES.map((x) => x.id)]);
+const AI_ART_IDS = new Set([
+  'td-vuon-tho',
+  'td-tay-cao',
+  'td-xoay-vai',
+  'td-nghieng-luon',
+  'td-cui-gap',
+  'td-giam-chan',
+  'td-bat-nhay',
+  'td-tha-long',
+  'td-tap-tho-bong',
+]);
+const cardArt = (id, suffix = '') => (
+  AI_ART_IDS.has(id)
+    ? `./assets/cards/${id}${suffix}.jpg`
+    : `./assets/cards/${id}${suffix}.svg`
+);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -402,7 +418,7 @@ function renderActivityGrid(selector, items) {
     return `
     <article class="yoga-card activity-card ${done ? 'done' : ''}" data-activity="${a.id}" role="button" tabindex="0" aria-label="${a.title}">
       <div class="activity-art">
-        <img src="./assets/cards/${a.id}.svg" alt="${a.title}" loading="lazy" />
+        <img src="${cardArt(a.id)}" alt="${a.title}" loading="lazy" />
         <span class="activity-tag">${tag}</span>
         ${done ? '<span class="activity-star" aria-label="Đã hoàn thành">⭐</span>' : ''}
       </div>
@@ -478,7 +494,7 @@ function renderActiveStep() {
   $('#yogaTitle').textContent = `${pose.emoji} ${pose.title}`;
   $('#yogaStepLabel').textContent = `Bước ${idx + 1}/${steps.length}: ${step.title}`;
 
-  const art = `<img class="stage-art" src="./assets/cards/${pose.id}-s${idx + 1}.svg" alt="${pose.title} - bước ${idx + 1}" />`;
+  const art = `<img class="stage-art" src="${cardArt(pose.id, `-s${idx + 1}`)}" alt="${pose.title} - bước ${idx + 1}" />`;
   if (pose.breathing) {
     $('#yogaVisual').innerHTML = `${art}
       <div class="breath-wrap">
@@ -492,7 +508,7 @@ function renderActiveStep() {
   $('#yogaGuide').textContent = step.text;
   $('#stepStrip').innerHTML = steps.map((s, i) => `
     <button class="step-chip ${i === idx ? 'active' : ''}" data-step="${i}" type="button" aria-pressed="${i === idx}" aria-label="Bước ${i + 1}: ${s.title}">
-      <img src="./assets/cards/${pose.id}-s${i + 1}.svg" alt="" loading="lazy" />
+      <img src="${cardArt(pose.id, `-s${i + 1}`)}" alt="" loading="lazy" />
       <span class="step-no">${i + 1}</span>
       <strong>${s.title}</strong>
     </button>`).join('');
