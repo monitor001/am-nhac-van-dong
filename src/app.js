@@ -165,7 +165,7 @@ const state = {
   tab: 'piano',
   songId: GUIDED_SONGS[1]?.id || 'free',
   songStep: 0,
-  timbre: 'xylo',
+  timbre: 'piano',
   rhymeRate: 0.75,
   autoPlaying: false,
   autoPlayTimer: null,
@@ -309,8 +309,12 @@ function renderPiano() {
     });
   });
 
-  $('#xylophone').innerHTML = NOTES.map((n) => `
-    <button class="xylo-key" data-note="${n.id}" style="background:${n.color};height:${n.h}px${n.ink ? `;color:${n.ink}` : ''}" type="button">
+  const SHARP_AFTER = new Set(['c1', 'd1', 'f1', 'g1', 'a1', 'c2', 'd2', 'f2']);
+  const xyloEl = $('#xylophone');
+  xyloEl.dataset.inst = state.timbre;
+  xyloEl.innerHTML = NOTES.map((n) => `
+    <button class="xylo-key" data-note="${n.id}" style="--key-color:${n.color}${n.ink ? `;--key-ink:${n.ink}` : ''}" type="button">
+      ${SHARP_AFTER.has(n.key) ? '<span class="piano-sharp" aria-hidden="true"></span>' : ''}
       <span>${n.label}</span>
     </button>
   `).join('');
@@ -466,6 +470,8 @@ function bindEvents() {
 
   $('#instrumentSelect').addEventListener('change', (e) => {
     state.timbre = e.target.value;
+    const xyloEl = $('#xylophone');
+    if (xyloEl) xyloEl.dataset.inst = state.timbre;
     showToast(`🎶 Đã đổi sang: ${e.target.options[e.target.selectedIndex].text}`);
   });
 

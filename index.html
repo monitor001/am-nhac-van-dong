@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -43,8 +43,8 @@
           <div class="piano-bar">
             <button class="btn-green" id="btnAutoPlaySong" type="button" aria-pressed="false">▶️ Tự chơi bài này</button>
             <select class="inst-select" id="instrumentSelect" aria-label="Chọn tiếng nhạc cụ">
+              <option value="piano" selected>🎹 Đàn Piano thật</option>
               <option value="xylo">🎶 Đàn Xylophone thật</option>
-              <option value="piano">🎹 Đàn Piano thật</option>
               <option value="guitar">🎸 Đàn Guitar thật</option>
               <option value="flute">🪈 Sáo trúc thật</option>
             </select>
@@ -98,6 +98,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=8"></script>
+  <script type="module" src="./src/app.js?v=9"></script>
 </body>
 </html>
