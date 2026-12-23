@@ -139,7 +139,7 @@ function speakAudio(key, fallbackText, onEnd, rate = 1.0) {
     }
     window.speechSynthesis.speak(u);
   };
-  const el = new Audio(`./assets/audio/${key}.mp3?v=8`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=12`);
   el.defaultPlaybackRate = rate;
   el.playbackRate = rate;
   if ('preservesPitch' in el) el.preservesPitch = true;
