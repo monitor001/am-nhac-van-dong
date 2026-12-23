@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -50,18 +50,26 @@
             </select>
           </div>
         </div>
-        <div class="song-picks" id="songPicks"></div>
-        <div class="song-lyrics" id="songLyrics" hidden></div>
+        <div class="piano-layout">
+          <aside class="song-sidebar" aria-label="Danh sách bài hát">
+            <div class="song-sidebar-head">
+              <strong>🎵 Chọn bài hát (47)</strong>
+              <input type="search" id="songSearchInput" class="song-search" placeholder="Tìm bài..." aria-label="Tìm bài hát" />
+            </div>
+            <div class="song-picks" id="songPicks"></div>
+          </aside>
 
-        <div class="guide-banner" id="pianoGuide">✨ Chạm phím bất kỳ để tạo giai điệu vui tai!</div>
-
-        <div class="xylophone" id="xylophone"></div>
-
-        <div class="percussion-row">
-          <button class="drum-btn" data-drum="kick" type="button">🥁 Trống cái</button>
-          <button class="drum-btn" data-drum="shaker" type="button">🪇 Lục lạc</button>
-          <button class="drum-btn" data-drum="bell" type="button">🔔 Chuông leng keng</button>
-          <button class="drum-btn" data-drum="clap" type="button">👏 Vỗ tay nhịp</button>
+          <div class="piano-stage">
+            <div class="song-lyrics" id="songLyrics" hidden></div>
+            <div class="guide-banner" id="pianoGuide">✨ Chạm phím bất kỳ để tạo giai điệu vui tai!</div>
+            <div class="xylophone" id="xylophone"></div>
+            <div class="percussion-row">
+              <button class="drum-btn" data-drum="kick" type="button">🥁 Trống cái</button>
+              <button class="drum-btn" data-drum="shaker" type="button">🪇 Lục lạc</button>
+              <button class="drum-btn" data-drum="bell" type="button">🔔 Chuông leng keng</button>
+              <button class="drum-btn" data-drum="clap" type="button">👏 Vỗ tay nhịp</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -98,6 +106,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=9"></script>
+  <script type="module" src="./src/app.js?v=10"></script>
 </body>
 </html>

@@ -295,10 +295,15 @@ function updatePianoUI() {
   });
 }
 
-function renderPiano() {
-  $('#songPicks').innerHTML = GUIDED_SONGS.map((s) =>
-    `<button class="song-chip" data-song="${s.id}" type="button">${s.name}</button>`
-  ).join('');
+function renderSongList(filterText = '') {
+  const q = filterText.trim().toLowerCase();
+  const list = q
+    ? GUIDED_SONGS.filter((s) => s.name.toLowerCase().includes(q))
+    : GUIDED_SONGS;
+
+  $('#songPicks').innerHTML = list.length
+    ? list.map((s) => `<button class="song-chip${s.id === state.songId ? ' active' : ''}" data-song="${s.id}" type="button">${s.name}</button>`).join('')
+    : '<div style="padding:10px;text-align:center;color:#9d174d;font-size:0.85rem;">Không tìm thấy bài hát phù hợp</div>';
 
   $$('.song-chip', $('#songPicks')).forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -308,6 +313,14 @@ function renderPiano() {
       updatePianoUI();
     });
   });
+}
+
+function renderPiano() {
+  renderSongList();
+  const searchEl = $('#songSearchInput');
+  if (searchEl) {
+    searchEl.addEventListener('input', (e) => renderSongList(e.target.value));
+  }
 
   const SHARP_AFTER = new Set(['c1', 'd1', 'f1', 'g1', 'a1', 'c2', 'd2', 'f2']);
   const xyloEl = $('#xylophone');
