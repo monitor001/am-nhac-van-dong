@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Âm Nhạc, Đồng Dao &amp; Vận Động — Cho Bé Mầm Non</title>
-  <meta name="description" content="Đàn cầu vồng 8 nốt, 12 bài đồng dao Việt Nam có giọng VieNeu-TTS và 8 bài tập thể dục buổi sáng cho trẻ mầm non." />
+  <meta name="description" content="Đàn cầu vồng 12 nốt âm thanh nhạc cụ thật với 47 bài thiếu nhi Việt Nam có lời hát, 30 bài đồng dao VieNeu-TTS và 9 bài tập thể dục – tập thở cho trẻ mầm non." />
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -21,15 +21,15 @@
     </div>
     <div class="stat-pill" title="Tiến độ hoàn thành">
       <span aria-hidden="true">🏆</span>
-      <span id="topProgress">0/20</span>
+      <span id="topProgress">0/39</span>
     </div>
   </header>
 
   <main class="container">
     <nav class="tabs" role="tablist" aria-label="Chọn hoạt động">
       <button class="tab-btn active" data-tab="piano" role="tab" aria-selected="true" type="button">🎹 Đàn Cầu Vồng</button>
-      <button class="tab-btn" data-tab="rhymes" role="tab" aria-selected="false" type="button">🏮 12 Đồng Dao VN</button>
-      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 8 Bài Thể Dục Bé Khỏe</button>
+      <button class="tab-btn" data-tab="rhymes" role="tab" aria-selected="false" type="button">🏮 30 Đồng Dao VN</button>
+      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 9 Thể Dục &amp; Tập Thở</button>
     </nav>
 
     <!-- TAB 1: ĐÀN CẦU VỒNG & NHẠC CỤ -->
@@ -37,19 +37,21 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>🎹 Phòng Nhạc Cầu Vồng (12 bài thiếu nhi)</h2>
-            <p>Bé chạm phím để tự đánh theo đèn sáng, hoặc bấm <strong>Tự chơi bài này</strong> để đàn tự phát nhạc thật vui!</p>
+            <h2>🎹 Phòng Nhạc Cầu Vồng (47 bài thiếu nhi Việt Nam)</h2>
+            <p>Bé chạm phím để đánh theo đèn sáng với tiếng nhạc cụ thật, hoặc bấm <strong>Tự chơi bài này</strong> và cùng hát theo lời nhé!</p>
           </div>
           <div class="piano-bar">
             <button class="btn-green" id="btnAutoPlaySong" type="button" aria-pressed="false">▶️ Tự chơi bài này</button>
             <select class="inst-select" id="instrumentSelect" aria-label="Chọn tiếng nhạc cụ">
-              <option value="triangle">🎶 Đàn Xylophone</option>
-              <option value="sine">🎹 Hộp Nhạc Dịu</option>
-              <option value="square">🎺 Đàn Điện Tử Vui</option>
+              <option value="xylo">🎶 Đàn Xylophone thật</option>
+              <option value="piano">🎹 Đàn Piano thật</option>
+              <option value="guitar">🎸 Đàn Guitar thật</option>
+              <option value="flute">🪈 Sáo trúc thật</option>
             </select>
           </div>
         </div>
         <div class="song-picks" id="songPicks"></div>
+        <div class="song-lyrics" id="songLyrics" hidden></div>
 
         <div class="guide-banner" id="pianoGuide">✨ Chạm phím bất kỳ để tạo giai điệu vui tai!</div>
 
@@ -96,6 +98,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=7"></script>
+  <script type="module" src="./src/app.js?v=8"></script>
 </body>
 </html>

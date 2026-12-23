@@ -1,17 +1,28 @@
 // Dữ liệu Đàn cầu vồng, 12 bài Đồng dao & Thơ mầm non Việt Nam, và 8 bài Thể dục buổi sáng cho trẻ nhỏ
 
+import { VN_PIANO_SONGS, EXTRA_FOLK_RHYMES } from './kidplus-music-pack.js?v=8';
+
 export const NOTES = [
-  { id: 'C4', label: 'Đô', freq: 261.63, color: '#ef4444', h: 205 },
-  { id: 'D4', label: 'Rê', freq: 293.66, color: '#f97316', ink: '#1e1b2e', h: 192 },
-  { id: 'E4', label: 'Mi', freq: 329.63, color: '#eab308', ink: '#1e1b2e', h: 179 },
-  { id: 'F4', label: 'Fa', freq: 349.23, color: '#22c55e', ink: '#1e1b2e', h: 166 },
-  { id: 'G4', label: 'Sol', freq: 392.0, color: '#06b6d4', ink: '#1e1b2e', h: 153 },
-  { id: 'A4', label: 'La', freq: 440.0, color: '#3b82f6', h: 140 },
-  { id: 'B4', label: 'Si', freq: 493.88, color: '#8b5cf6', h: 128 },
-  { id: 'C5', label: 'Đố', freq: 523.25, color: '#ec4899', h: 116 },
+  { id: 'C4', key: 'c1', label: 'Đô', freq: 261.63, color: '#ef4444', h: 208 },
+  { id: 'D4', key: 'd1', label: 'Rê', freq: 293.66, color: '#f97316', ink: '#1e1b2e', h: 198 },
+  { id: 'E4', key: 'e1', label: 'Mi', freq: 329.63, color: '#eab308', ink: '#1e1b2e', h: 188 },
+  { id: 'F4', key: 'f1', label: 'Fa', freq: 349.23, color: '#22c55e', ink: '#1e1b2e', h: 178 },
+  { id: 'G4', key: 'g1', label: 'Sol', freq: 392.0, color: '#06b6d4', ink: '#1e1b2e', h: 168 },
+  { id: 'A4', key: 'a1', label: 'La', freq: 440.0, color: '#3b82f6', h: 158 },
+  { id: 'B4', key: 'b1', label: 'Si', freq: 493.88, color: '#8b5cf6', h: 148 },
+  { id: 'C5', key: 'c2', label: 'Đố', freq: 523.25, color: '#ec4899', h: 138 },
+  { id: 'D5', key: 'd2', label: 'Rế', freq: 587.33, color: '#f43f5e', h: 130 },
+  { id: 'E5', key: 'e2', label: 'Mí', freq: 659.25, color: '#fb923c', ink: '#1e1b2e', h: 122 },
+  { id: 'F5', key: 'f2', label: 'Fá', freq: 698.46, color: '#4ade80', ink: '#1e1b2e', h: 114 },
+  { id: 'G5', key: 'g2', label: 'Sól', freq: 783.99, color: '#38bdf8', ink: '#1e1b2e', h: 106 },
 ];
 
 export const GUIDED_SONGS = [
+  { id: 'free', name: '🎼 Tự do sáng tác', tempo: 380, seq: [], lyric: '' },
+  ...VN_PIANO_SONGS,
+];
+
+const _LEGACY_SONGS_UNUSED = [
   { id: 'free', name: '🎼 Tự do sáng tác', tempo: 420, notes: [] },
   {
     id: 'star',
@@ -172,6 +183,7 @@ export const FOLK_RHYMES = [
     lines: 'Ông trăng tròn sáng tỏ\nSoi rõ sân nhà em\nTrăng khuya sáng hơn đèn\nƠi ông trăng sáng tỏ\nSoi rõ sân nhà em.',
     tip: 'Rất hợp đọc nhẹ nhàng vào buổi tối trước giờ đi ngủ.',
   },
+  ...EXTRA_FOLK_RHYMES,
 ];
 
 export const YOGA_POSES = [
@@ -230,5 +242,13 @@ export const YOGA_POSES = [
     emoji: '🌿',
     short: 'Điều hòa nhịp thở kết thúc bài thể dục',
     guide: 'Bé đi chậm tại chỗ, rũ nhẹ hai cánh tay, lắc nhẹ hai chân và hít thở thật êm để kết thúc buổi tập thể dục thật vui!',
+  },
+  {
+    id: 'td-tap-tho-bong',
+    title: 'Tập Thở Thư Giãn — Bóng Tròn',
+    emoji: '🫧',
+    short: 'Hít vào – thở ra chậm theo bóng tròn phồng xẹp',
+    breathing: true,
+    guide: 'Bé ngồi thật ngay ngắn, khi bóng tròn phồng to lên bé hít vào thật sâu bằng mũi, giữ một nhịp, rồi khi bóng xẹp xuống bé thở ra thật chậm và êm nhé!',
   },
 ];

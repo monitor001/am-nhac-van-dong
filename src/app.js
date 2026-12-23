@@ -1,4 +1,4 @@
-import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES } from './data.js?v=6';
+import { NOTES, GUIDED_SONGS, FOLK_RHYMES, YOGA_POSES } from './data.js?v=8';
 
 const STORAGE_KEY = 'am-nhac-van-dong-v1';
 const VALID_DONE_IDS = new Set([...FOLK_RHYMES, ...YOGA_POSES].map((x) => x.id));
@@ -18,7 +18,23 @@ function ensureCtx() {
   return audioCtx;
 }
 
-function playNote(freq, timbre = 'triangle') {
+const instAudioCache = new Map();
+function playRealSample(url, fallbackFn) {
+  try {
+    let base = instAudioCache.get(url);
+    if (!base) {
+      base = new Audio(url);
+      base.preload = 'auto';
+      instAudioCache.set(url, base);
+    }
+    const clone = base.cloneNode();
+    clone.play().catch(() => { if (fallbackFn) fallbackFn(); });
+  } catch {
+    if (fallbackFn) fallbackFn();
+  }
+}
+
+function playSynthNote(freq, timbre = 'triangle') {
   const ctx = ensureCtx();
   if (!ctx) return;
   const osc = ctx.createOscillator();
@@ -36,7 +52,25 @@ function playNote(freq, timbre = 'triangle') {
   osc.stop(now + 0.68);
 }
 
+function playNote(noteObj, inst = 'xylo') {
+  if (!noteObj) return;
+  const realInsts = ['xylo', 'piano', 'guitar', 'flute'];
+  if (realInsts.includes(inst) && noteObj.key) {
+    playRealSample(`./assets/instruments/${inst}/${noteObj.key}.mp3`, () => playSynthNote(noteObj.freq, 'triangle'));
+    return;
+  }
+  playSynthNote(noteObj.freq, inst);
+}
+
 function playDrum(kind) {
+  if (kind === 'kick' || kind === 'shaker' || kind === 'clap') {
+    playRealSample(`./assets/instruments/beat/${kind}.mp3`, () => playDrumSynth(kind));
+    return;
+  }
+  playDrumSynth(kind);
+}
+
+function playDrumSynth(kind) {
   const ctx = ensureCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
@@ -105,7 +139,7 @@ function speakAudio(key, fallbackText, onEnd, rate = 1.0) {
     }
     window.speechSynthesis.speak(u);
   };
-  const el = new Audio(`./assets/audio/${key}.mp3?v=6`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=8`);
   el.defaultPlaybackRate = rate;
   el.playbackRate = rate;
   if ('preservesPitch' in el) el.preservesPitch = true;
@@ -129,15 +163,16 @@ function speakAudio(key, fallbackText, onEnd, rate = 1.0) {
 
 const state = {
   tab: 'piano',
-  songId: 'star',
+  songId: GUIDED_SONGS[1]?.id || 'free',
   songStep: 0,
-  timbre: 'triangle',
+  timbre: 'xylo',
   rhymeRate: 0.75,
   autoPlaying: false,
   autoPlayTimer: null,
   activeYoga: null,
   yogaSec: 15,
   yogaInterval: null,
+  breathInterval: null,
   doneIds: loadDone(),
 };
 
@@ -157,10 +192,11 @@ function stopSongAutoPlay() {
 function startSongAutoPlay() {
   stopSongAutoPlay();
   let song = GUIDED_SONGS.find((s) => s.id === state.songId);
-  if (!song || !song.notes.length) {
-    state.songId = 'star';
-    song = GUIDED_SONGS.find((s) => s.id === 'star');
+  if (!song || !song.seq?.length) {
+    state.songId = GUIDED_SONGS[1]?.id || 'free';
+    song = GUIDED_SONGS.find((s) => s.id === state.songId);
   }
+  if (!song || !song.seq?.length) return;
   state.autoPlaying = true;
   state.songStep = 0;
   const btn = $('#btnAutoPlaySong');
@@ -171,18 +207,18 @@ function startSongAutoPlay() {
 
   const stepPlay = () => {
     if (!state.autoPlaying) return;
-    if (state.songStep >= song.notes.length) {
+    if (state.songStep >= song.seq.length) {
       stopSongAutoPlay();
       state.songStep = 0;
       updatePianoUI();
       showToast(`🎵 Đã tự chơi xong bài ${song.name}!`);
       return;
     }
-    const noteId = song.notes[state.songStep];
-    const note = NOTES.find((n) => n.id === noteId);
+    const item = song.seq[state.songStep];
+    const note = NOTES.find((n) => n.key === item.n);
     updatePianoUI();
     if (note) {
-      playNote(note.freq, state.timbre);
+      playNote(note, state.timbre);
       const keyEl = $(`.xylo-key[data-note="${note.id}"]`);
       if (keyEl) {
         keyEl.classList.add('hit');
@@ -190,7 +226,8 @@ function startSongAutoPlay() {
       }
     }
     state.songStep += 1;
-    state.autoPlayTimer = setTimeout(stepPlay, song.tempo || 420);
+    const waitMs = Math.max(180, (song.tempo || 220) * (item.d || 1));
+    state.autoPlayTimer = setTimeout(stepPlay, waitMs);
   };
 
   stepPlay();
@@ -231,17 +268,30 @@ function updatePianoUI() {
   });
 
   const activeSong = GUIDED_SONGS.find((s) => s.id === state.songId);
-  const expectedNote = activeSong?.notes?.[state.songStep] || null;
-  if (state.autoPlaying && activeSong?.notes?.length) {
-    $('#pianoGuide').textContent = `🎵 Đang tự chơi: ${activeSong.name} — Nốt ${Math.min(state.songStep + 1, activeSong.notes.length)}/${activeSong.notes.length}`;
+  const expectedKey = activeSong?.seq?.[state.songStep]?.n || null;
+  const expectedNoteObj = expectedKey ? NOTES.find((n) => n.key === expectedKey) : null;
+
+  const lyricsEl = $('#songLyrics');
+  if (lyricsEl) {
+    if (activeSong?.lyric) {
+      lyricsEl.hidden = false;
+      lyricsEl.innerHTML = `<strong>🎤 Lời bài hát ${activeSong.name}:</strong>${activeSong.lyric}`;
+    } else {
+      lyricsEl.hidden = true;
+      lyricsEl.textContent = '';
+    }
+  }
+
+  if (state.autoPlaying && activeSong?.seq?.length) {
+    $('#pianoGuide').textContent = `🎵 Đang tự chơi: ${activeSong.name} — Nốt ${Math.min(state.songStep + 1, activeSong.seq.length)}/${activeSong.seq.length}`;
   } else {
-    $('#pianoGuide').textContent = expectedNote
-      ? `✨ Bấm phím đang phát sáng (${NOTES.find((n) => n.id === expectedNote)?.label}) — Bước ${state.songStep + 1}/${activeSong.notes.length}`
+    $('#pianoGuide').textContent = expectedNoteObj
+      ? `✨ Bấm phím đang phát sáng (${expectedNoteObj.label}) — Bước ${state.songStep + 1}/${activeSong.seq.length}`
       : '✨ Chạm phím bất kỳ để tạo giai điệu vui tai!';
   }
 
   $$('.xylo-key', $('#xylophone')).forEach((btn) => {
-    btn.classList.toggle('hint', expectedNote === btn.dataset.note);
+    btn.classList.toggle('hint', Boolean(expectedNoteObj && expectedNoteObj.id === btn.dataset.note));
   });
 }
 
@@ -270,14 +320,14 @@ function renderPiano() {
       if (state.autoPlaying) stopSongAutoPlay();
       const note = NOTES.find((n) => n.id === btn.dataset.note);
       if (!note) return;
-      playNote(note.freq, state.timbre);
+      playNote(note, state.timbre);
       btn.classList.add('hit');
       setTimeout(() => btn.classList.remove('hit'), 130);
       const activeSong = GUIDED_SONGS.find((s) => s.id === state.songId);
-      const expectedNote = activeSong?.notes?.[state.songStep] || null;
-      if (expectedNote && note.id === expectedNote) {
+      const expectedKey = activeSong?.seq?.[state.songStep]?.n || null;
+      if (expectedKey && note.key === expectedKey) {
         state.songStep += 1;
-        if (state.songStep >= activeSong.notes.length) {
+        if (state.songStep >= activeSong.seq.length) {
           state.songStep = 0;
           showToast(`🎉 Hoan hô! Bé đánh xong bài ${activeSong.name}!`);
         }
@@ -343,18 +393,46 @@ function renderYogaGrid() {
   });
 }
 
+function stopBreathingAnim() {
+  if (state.breathInterval) {
+    clearInterval(state.breathInterval);
+    state.breathInterval = null;
+  }
+}
+
 function openYoga(id) {
   const pose = YOGA_POSES.find((y) => y.id === id);
   if (!pose) return;
   clearInterval(state.yogaInterval);
+  stopBreathingAnim();
   stopVoice();
   state.activeYoga = pose;
-  state.yogaSec = 15;
+  state.yogaSec = pose.breathing ? 24 : 15;
   $('#yogaStage').hidden = false;
   $('#yogaTitle').textContent = `${pose.emoji} ${pose.title}`;
-  $('#yogaVisual').textContent = pose.emoji;
+  if (pose.breathing) {
+    $('#yogaVisual').innerHTML = `
+      <div class="breath-wrap">
+        <div class="breath-circle" id="breathCircle">Hít vào...</div>
+      </div>
+    `;
+    let inhale = true;
+    const circle = $('#breathCircle');
+    const toggle = () => {
+      if (!circle) return;
+      circle.classList.toggle('inhale', inhale);
+      circle.classList.toggle('exhale', !inhale);
+      circle.textContent = inhale ? '🌬️ Hít vào...' : '😌 Thở ra chậm...';
+      inhale = !inhale;
+    };
+    setTimeout(toggle, 120);
+    state.breathInterval = setInterval(toggle, 4000);
+  } else {
+    $('#yogaVisual').textContent = pose.emoji;
+  }
   $('#yogaGuide').textContent = pose.guide;
-  $('#yogaTimer').textContent = '15s';
+  $('#yogaTimer').textContent = `${state.yogaSec}s`;
+  $('#btnStartYogaTimer').textContent = `⏱️ Bắt đầu tập ${state.yogaSec} giây`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -406,6 +484,7 @@ function bindEvents() {
 
   $('#btnCloseYoga').addEventListener('click', () => {
     clearInterval(state.yogaInterval);
+    stopBreathingAnim();
     stopVoice();
     $('#yogaStage').hidden = true;
   });
@@ -418,8 +497,8 @@ function bindEvents() {
   $('#btnStartYogaTimer').addEventListener('click', () => {
     if (!state.activeYoga) return;
     clearInterval(state.yogaInterval);
-    state.yogaSec = 15;
-    $('#yogaTimer').textContent = '15s';
+    state.yogaSec = state.activeYoga.breathing ? 24 : 15;
+    $('#yogaTimer').textContent = `${state.yogaSec}s`;
     speakAudio(`yoga-${state.activeYoga.id}`, `${state.activeYoga.title}. ${state.activeYoga.guide}`);
     state.yogaInterval = setInterval(() => {
       state.yogaSec -= 1;

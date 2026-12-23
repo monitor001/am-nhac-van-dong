@@ -161,3 +161,59 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .song-chip, .speed-pill { min-height: 44px; display: inline-flex; align-items: center; }
   .btn-main, .btn-green, .btn-back { min-height: 44px; }
 }
+
+/* Mở rộng cho 47 bài thiếu nhi VN, lời bài hát & bài Tập Thở Thư Giãn */
+.song-picks {
+  max-height: 152px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.song-lyrics {
+  margin: 10px 0 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fffbeb;
+  border: 2px dashed #fcd34d;
+  color: #78350f;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+.song-lyrics strong {
+  color: #b45309;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.breath-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.breath-circle {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #bae6fd, #38bdf8 65%, #0284c7);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.35);
+  transition: transform 3.8s ease-in-out;
+}
+
+.breath-circle.inhale {
+  transform: scale(1.36);
+}
+
+.breath-circle.exhale {
+  transform: scale(0.86);
+}
