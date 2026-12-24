@@ -22,6 +22,7 @@ const BEDROOM = 'a bright sunny child bedroom with a low wooden bed, a small ben
 const ENTRANCE = 'a bright sunny home entrance with a small wooden bench, a shoe rack, a woven mat by the door and a big window with soft morning light';
 const PLAYROOM = 'a bright sunny playroom with a light wooden floor, a big window with soft morning light, and a few plants and wooden shelves in the background';
 const BATHROOM_TOILET = 'a bright clean child-friendly bathroom with a small child-size toilet, a toilet-paper roll, a child-height sink, soft pastel walls and a small plant';
+const OUTDOOR = 'a sunny safe backyard playground with soft green grass, a few trees, a low wooden fence, colorful flowers and a small wooden bench';
 const art = (scene) => `The image shows ${scene}. ${STYLE}`;
 
 const SELF_CARE = [
@@ -108,6 +109,118 @@ const SELF_CARE = [
   },
 ];
 
+// 12 hoạt động "Cơ thể khỏe – Con tự chăm mình" (dinh dưỡng, giấc ngủ, vệ sinh, vận động).
+const HEALTH_CARE = [
+  {
+    id: 'ck-an-da-dang',
+    cover: art(`${BEAR} sitting at the low wooden table in ${DINING}, in front of a colorful plate with leafy greens, rice, egg and fruit, smiling and ready to eat`),
+    steps: [
+      art(`${BEAR} in ${DINING}, choosing a green vegetable and a bright fruit from a small basket on the table`),
+      art(`${BEAR} in ${DINING}, adding a spoonful of egg and rice to the colorful plate`),
+      art(`${BEAR} in ${DINING}, eating happily from the colorful plate with a small spoon and a cup of water nearby`),
+    ],
+  },
+  {
+    id: 'ck-uong-du-nuoc',
+    cover: art(`${BEAR} in ${DINING}, holding a colorful cup of water with both paws and drinking calmly, smiling`),
+    steps: [
+      art(`${BEAR} in ${DINING}, gently touching the throat and noticing thirst after playing, a cup nearby`),
+      art(`${BEAR} in ${DINING}, pouring clean water from a small child-size pitcher into a colorful cup`),
+      art(`${BEAR} in ${DINING}, drinking water slowly from the colorful cup, calm and refreshed`),
+    ],
+  },
+  {
+    id: 'ck-bua-sang',
+    cover: art(`${BEAR} sitting at the low wooden table in ${DINING} for breakfast, with bread, a small bowl of egg, fruit and a glass of water`),
+    steps: [
+      art(`${BEAR} in ${DINING}, choosing bread, a small bowl of egg and a bright fruit for breakfast`),
+      art(`${BEAR} in ${DINING}, washing paws at the small sink then placing a bowl and spoon on the table`),
+      art(`${BEAR} in ${DINING}, sitting upright and eating breakfast happily at the low wooden table`),
+    ],
+  },
+  {
+    id: 'ck-ngu-ngon',
+    cover: art(`${BEAR} in ${BEDROOM} at bedtime, wearing soft pajamas, sitting on the low wooden bed with a storybook and a warm little lamp`),
+    steps: [
+      art(`${BEAR} in ${BATHROOM}, brushing teeth and washing the face before bedtime, calm and sleepy`),
+      art(`${BEAR} in ${BEDROOM}, reading a picture book on the low wooden bed under a warm lamp`),
+      art(`${BEAR} in ${BEDROOM}, lying peacefully on the bed with eyes closed, lights dimmed, gentle moonlight`),
+    ],
+  },
+  {
+    id: 'ck-ngu-du-giac',
+    cover: art(`${BEAR} in ${BEDROOM} at night, sleeping peacefully in the low wooden bed with a soft blanket, a small clock nearby`),
+    steps: [
+      art(`${BEAR} in ${BEDROOM}, pointing at a small clock and getting ready for bedtime at the agreed hour`),
+      art(`${BEAR} in ${BEDROOM}, putting a tablet on a shelf and turning off the screen, a paper book nearby`),
+      art(`${BEAR} in ${BEDROOM}, sleeping deeply under a soft blanket, calm and cozy`),
+    ],
+  },
+  {
+    id: 'ck-thuc-day-vui',
+    cover: art(`${BEAR} in ${BEDROOM} in the morning, waking up with a big stretch in the low wooden bed, sunlight coming through the window`),
+    steps: [
+      art(`${BEAR} in ${BEDROOM}, stretching both arms high and opening the curtains to let the sunlight in`),
+      art(`${BEAR} in ${BATHROOM}, washing the face and brushing teeth, looking bright and awake`),
+      art(`${BEAR} in ${DINING}, eating breakfast with a small backpack waiting nearby`),
+    ],
+  },
+  {
+    id: 'ck-che-mieng',
+    cover: art(`${BEAR} in ${PLAYROOM}, covering the nose and mouth with a tissue while sneezing, turning away politely`),
+    steps: [
+      art(`${BEAR} in ${PLAYROOM}, taking a soft tissue from a small box`),
+      art(`${BEAR} in ${PLAYROOM}, sneezing into the tissue with the mouth and nose covered, turned politely to the side`),
+      art(`${BEAR} in ${BATHROOM}, dropping the tissue into the trash bin and washing both paws with soap`),
+    ],
+  },
+  {
+    id: 'ck-tam-sach',
+    cover: art(`${BEAR} in ${BATHROOM}, bath time with a soft towel, clean clothes and gentle bubbles, smiling`),
+    steps: [
+      art(`${BEAR} in ${BEDROOM}, choosing a clean towel and clean clothes before bath time`),
+      art(`${BEAR} in ${BATHROOM}, washing carefully with gentle soap and clean water, bubbles around`),
+      art(`${BEAR} in ${BEDROOM}, drying hair and feet with a soft towel and putting on clean clothes`),
+    ],
+  },
+  {
+    id: 'ck-rua-rau',
+    cover: art(`${BEAR} in ${DINING}, washing fresh leafy greens and bright fruit at the sink with clean water`),
+    steps: [
+      art(`${BEAR} in ${BATHROOM}, washing both paws with soap before helping in the kitchen`),
+      art(`${BEAR} in ${DINING}, rinsing each leafy green and fruit under clean running water`),
+      art(`${BEAR} in ${DINING}, putting washed greens in a colander and fruit on a clean plate, proud smile`),
+    ],
+  },
+  {
+    id: 'ck-van-dong-ngoai-troi',
+    cover: art(`${BEAR} in ${OUTDOOR}, wearing a sun hat and comfortable clothes, running and jumping happily on the safe grassy yard`),
+    steps: [
+      art(`${BEAR} in ${OUTDOOR}, wearing a sun hat and comfortable shoes, ready to play outside`),
+      art(`${BEAR} in ${OUTDOOR}, jogging and jumping happily across the soft green grass`),
+      art(`${BEAR} in ${OUTDOOR}, resting on the small wooden bench, drinking water and wiping sweat with a towel`),
+    ],
+  },
+  {
+    id: 'ck-thang-bang',
+    cover: art(`${BEAR} in ${PLAYROOM}, standing on one foot with both arms out to keep balance, cheerful and focused`),
+    steps: [
+      art(`${BEAR} in ${PLAYROOM}, standing on one foot with arms spread wide for balance`),
+      art(`${BEAR} in ${PLAYROOM}, walking slowly along a straight line on the floor, looking ahead`),
+      art(`${BEAR} in ${PLAYROOM}, switching feet and walking along the line again, smiling`),
+    ],
+  },
+  {
+    id: 'ck-vuon-vai',
+    cover: art(`${BEAR} in ${PLAYROOM} in the morning, stretching both arms high overhead, happy and awake`),
+    steps: [
+      art(`${BEAR} in ${PLAYROOM}, standing tall and stretching both arms high overhead`),
+      art(`${BEAR} in ${PLAYROOM}, rolling both shoulders gently forward and backward`),
+      art(`${BEAR} in ${PLAYROOM}, lowering the arms and breathing slowly with a calm smile`),
+    ],
+  },
+];
+
 function readCredential(name) {
   const candidates = [
     process.env.DSH_HOME ? path.join(process.env.DSH_HOME, '.credentials.yaml') : null,
@@ -183,6 +296,12 @@ async function main() {
   const args = process.argv.slice(2);
   const onlyIndex = args.indexOf('--only');
   const only = onlyIndex >= 0 ? new Set([args[onlyIndex + 1]]) : null;
+  const setIndex = args.indexOf('--set');
+  const set = setIndex >= 0 ? args[setIndex + 1] : 'selfcare';
+  const source = set === 'health' ? HEALTH_CARE : SELF_CARE;
+  const promptFile = set === 'health'
+    ? path.join(__dirname, 'health-image-prompts.json')
+    : PROMPT_FILE;
   const force = args.includes('--force');
 
   const apiKey = process.env.DEEPINFRA_API_KEY || readCredential('DEEPINFRA_API_KEY');
@@ -192,7 +311,7 @@ async function main() {
     return;
   }
 
-  const selected = SELF_CARE.filter(activity => !only || only.has(activity.id));
+  const selected = source.filter(activity => !only || only.has(activity.id));
   const tasks = [];
   for (const activity of selected) {
     tasks.push({ file: activity.id, prompt: activity.cover });
@@ -203,8 +322,8 @@ async function main() {
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(
-    PROMPT_FILE,
-    JSON.stringify(SELF_CARE.map(activity => ({
+    promptFile,
+    JSON.stringify(source.map(activity => ({
       id: activity.id,
       cover: activity.cover,
       steps: activity.steps,
@@ -217,7 +336,7 @@ async function main() {
     return !fs.existsSync(path.join(OUT_DIR, `${task.file}.jpg`))
       && !fs.existsSync(path.join(OUT_DIR, `${task.file}.png`));
   });
-  console.log(`Tạo ${pending.length}/${tasks.length} ảnh tự lập bằng ${MODEL} (${SIZE})...`);
+  console.log(`Tạo ${pending.length}/${tasks.length} ảnh ${set === 'health' ? 'Cơ thể khỏe' : 'tự lập'} bằng ${MODEL} (${SIZE})...`);
 
   let done = 0;
   let failed = 0;

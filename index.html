@@ -5,12 +5,12 @@
   <script id="sieu-app-audio-rate-sync">(function(){var K='sieu-app-audio-rate',S='sieu-app-hoc-tap-settings-v1';function getRate(){try{var r=Number(localStorage.getItem(K));if(r>=0.5&&r<=1.8)return r;var o=JSON.parse(localStorage.getItem(S)||'null');var r2=Number(o&&o.audioRate);if(r2>=0.5&&r2<=1.8)return r2;}catch(e){}return 1;}var cur=getRate();window.__sieuAppAudioRate=cur;function skipUrl(u){return /instruments\/|\/beat\/|\/sfx\/|lullaby|music-box/i.test(String(u||''));}var OP=window.HTMLMediaElement&&HTMLMediaElement.prototype.play;if(OP){HTMLMediaElement.prototype.play=function(){try{var src=this.currentSrc||this.src||'';if(!skipUrl(src)){var r=getRate();if('preservesPitch'in this)this.preservesPitch=true;this.defaultPlaybackRate=r;this.playbackRate=r;}}catch(e){}return OP.apply(this,arguments);};}if(window.SpeechSynthesis&&SpeechSynthesis.prototype.speak){var OS=SpeechSynthesis.prototype.speak;SpeechSynthesis.prototype.speak=function(u){try{if(u&&typeof u==='object'){u.rate=getRate();}}catch(e){}return OS.apply(this,arguments);};}window.addEventListener('message',function(ev){if(ev&&ev.data&&ev.data.type==='sieu-app-audio-rate'){var r=Number(ev.data.rate);if(r>=0.5&&r<=1.8){cur=r;window.__sieuAppAudioRate=r;try{localStorage.setItem(K,String(r));}catch(e){}}}});window.addEventListener('storage',function(ev){if(!ev||ev.key===K||ev.key===S){cur=getRate();window.__sieuAppAudioRate=cur;}});})();</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Âm Nhạc, Đồng Dao &amp; Vận Động — Cho Bé Mầm Non</title>
-  <meta name="description" content="Đàn cầu vồng 12 nốt âm thanh nhạc cụ thật với 47 bài thiếu nhi Việt Nam có lời hát, 30 bài đồng dao VieNeu-TTS, 9 bài tập thể dục – tập thở và 9 hoạt động Bé Tự Lập có thẻ minh họa cho trẻ mầm non." />
+  <title>Âm Nhạc, Vận Động &amp; Cơ Thể Khỏe — Cho Bé 2–8 Tuổi</title>
+  <meta name="description" content="Đàn cầu vồng 12 nốt, 47 bài thiếu nhi Việt Nam, 30 bài đồng dao VieNeu-TTS, 9 bài thể dục – tập thở, 9 hoạt động Bé Tự Lập và 12 hoạt động Cơ thể khỏe – Con tự chăm mình cho bé 2–8 tuổi." />
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <header class="topbar">
@@ -18,12 +18,12 @@
       <span class="brand-icon" aria-hidden="true">🎵</span>
       <div>
         <div class="brand-title">Âm Nhạc &amp; Vận Động</div>
-        <div class="brand-sub">Đàn cầu vồng · Đồng dao · Thể dục cho bé</div>
+        <div class="brand-sub">Đàn cầu vồng · Đồng dao · Vận động · Cơ thể khỏe</div>
       </div>
     </div>
     <div class="stat-pill" title="Tiến độ hoàn thành">
       <span aria-hidden="true">🏆</span>
-      <span id="topProgress">0/48</span>
+      <span id="topProgress">0/60</span>
     </div>
   </header>
 
@@ -31,7 +31,7 @@
     <nav class="tabs" role="tablist" aria-label="Chọn hoạt động">
       <button class="tab-btn active" data-tab="piano" role="tab" aria-selected="true" type="button">🎹 Đàn Cầu Vồng</button>
       <button class="tab-btn" data-tab="rhymes" role="tab" aria-selected="false" type="button">🏮 30 Đồng Dao VN</button>
-      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 Thể Dục &amp; Tự Lập</button>
+      <button class="tab-btn" data-tab="yoga" role="tab" aria-selected="false" type="button">🤸 Vận Động &amp; Tự Chăm Sóc</button>
     </nav>
 
     <!-- TAB 1: ĐÀN CẦU VỒNG & NHẠC CỤ -->
@@ -88,7 +88,7 @@
       <div class="rhyme-grid" id="rhymeGrid"></div>
     </section>
 
-    <!-- TAB 3: 9 BÀI THỂ DỤC + 9 HOẠT ĐỘNG BÉ TỰ LẬP -->
+    <!-- TAB 3: CƠ THỂ KHỎE + 9 BÀI THỂ DỤC + 9 HOẠT ĐỘNG BÉ TỰ LẬP -->
     <section class="panel" id="panelYoga" hidden>
       <div class="yoga-stage" id="yogaStage" hidden>
         <div class="yoga-stage-head">
@@ -104,6 +104,45 @@
           <button class="btn-main" id="btnSpeakYoga" type="button">🔊 Nghe bước này</button>
           <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu bước 1</button>
           <button class="btn-next" id="btnNextStep" type="button">Bước tiếp theo →</button>
+        </div>
+      </div>
+      <div class="activity-section health-section">
+        <div class="activity-section-head health-section-head">
+          <div>
+            <h2>🌱 Cơ thể khỏe – Con tự chăm mình</h2>
+            <p>Dành cho bé 2–8 tuổi: dinh dưỡng, giấc ngủ, vệ sinh và vận động. Mỗi thẻ gồm 3 bước nhỏ, tranh minh họa và giọng đọc để bé làm cùng ba mẹ mỗi ngày.</p>
+          </div>
+          <span class="health-age-badge">2–8 tuổi</span>
+        </div>
+        <div class="health-groups">
+          <div class="health-group health-group-nutrition">
+            <div class="health-group-head">
+              <h3>🍎 Dinh dưỡng</h3>
+              <span>3 hoạt động</span>
+            </div>
+            <div class="yoga-grid" id="healthNutritionGrid"></div>
+          </div>
+          <div class="health-group health-group-sleep">
+            <div class="health-group-head">
+              <h3>🌙 Giấc ngủ</h3>
+              <span>3 hoạt động</span>
+            </div>
+            <div class="yoga-grid" id="healthSleepGrid"></div>
+          </div>
+          <div class="health-group health-group-hygiene">
+            <div class="health-group-head">
+              <h3>🧼 Vệ sinh</h3>
+              <span>3 hoạt động</span>
+            </div>
+            <div class="yoga-grid" id="healthHygieneGrid"></div>
+          </div>
+          <div class="health-group health-group-movement">
+            <div class="health-group-head">
+              <h3>🏃 Vận động</h3>
+              <span>3 hoạt động</span>
+            </div>
+            <div class="yoga-grid" id="healthMovementGrid"></div>
+          </div>
         </div>
       </div>
       <div class="activity-section">
@@ -128,6 +167,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=16"></script>
+  <script type="module" src="./src/app.js?v=17"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "Âm Nhạc, Đồng Dao & Vận Động",
   "short_name": "Nhạc & Vận Động",
-  "description": "Đàn cầu vồng, 12 bài đồng dao Việt Nam VieNeu-TTS và 8 bài tập thể dục buổi sáng cho bé mầm non.",
+  "description": "Đàn cầu vồng, 30 bài đồng dao Việt Nam VieNeu-TTS, 9 bài thể dục, 9 hoạt động tự lập và 12 hoạt động Cơ thể khỏe cho bé 2–8 tuổi.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#fff5f8",

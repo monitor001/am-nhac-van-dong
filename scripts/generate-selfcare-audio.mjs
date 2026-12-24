@@ -1,4 +1,4 @@
-// Sinh giọng đọc VieNeu-TTS offline cho 9 hoạt động Bé Tự Lập.
+// Sinh giọng đọc VieNeu-TTS offline cho Bé Tự Lập và Cơ thể khỏe.
 // Chạy: node scripts/export-tts-texts.mjs && node scripts/generate-selfcare-audio.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,4 +33,4 @@ for (const item of items) {
   made += 1;
   console.log(`[${made}/${items.length}] ${item.key}.mp3`);
 }
-console.log(`Done: tạo ${made} tệp giọng đọc Tự Lập.`);
+console.log(`Done: tạo ${made} tệp giọng đọc Tự Lập & Cơ thể khỏe.`);

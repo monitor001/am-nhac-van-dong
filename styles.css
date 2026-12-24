@@ -753,3 +753,101 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .yoga-card:hover { transform: none; }
   .yoga-card:hover .activity-art img { transform: none; }
 }
+
+/* ===== Cơ thể khỏe – Con tự chăm mình (2–8 tuổi) ===== */
+.health-section {
+  padding: 18px;
+  border-radius: 24px;
+  border: 1.5px solid #bbf7d0;
+  background:
+    radial-gradient(circle at 6% 0%, rgba(187, 247, 208, 0.75), transparent 32%),
+    linear-gradient(135deg, #f0fdf4, #ffffff 62%);
+}
+
+.health-section-head {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.health-section-head h2 {
+  color: #166534;
+}
+
+.health-age-badge {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.health-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.health-group {
+  --hg: #166534;
+  --hgs: #dcfce7;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--hg) 22%, white);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.health-group-nutrition { --hg: #c2410c; --hgs: #ffedd5; }
+.health-group-sleep { --hg: #4338ca; --hgs: #e0e7ff; }
+.health-group-hygiene { --hg: #0369a1; --hgs: #e0f2fe; }
+.health-group-movement { --hg: #15803d; --hgs: #dcfce7; }
+
+.health-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 10px;
+}
+
+.health-group-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--hg);
+  font-weight: 900;
+}
+
+.health-group-head span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--hg);
+  background: var(--hgs);
+  border-radius: 999px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .health-section {
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .health-section-head {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .health-age-badge {
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+  .health-group {
+    padding: 10px;
+    border-radius: 15px;
+  }
+  .health-groups {
+    gap: 12px;
+  }
+}
