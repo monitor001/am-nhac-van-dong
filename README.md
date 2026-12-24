@@ -6,11 +6,11 @@
 - **🤸 9 bài Tập thể dục buổi sáng cho trẻ nhỏ** (hô hấp, tay vai, bụng lườn, giậm chân, bật nhảy, thả lỏng) có giọng hướng dẫn VieNeu-TTS và đồng hồ đếm 15 giây.
 - **🖼️ Thẻ minh họa Bé Gấu theo từng bước** cho mỗi bài thể dục và hoạt động tự lập: bìa là bảng 3 bước, mỗi bước có tranh lớn + hướng dẫn riêng. Cả 9 bài thể dục và 9 hoạt động tự lập dùng ảnh AI FLUX (jpg) trong `assets/cards/`; file SVG gốc được giữ làm dự phòng.
 - **🧸 9 hoạt động Bé Tự Lập mỗi ngày**: rửa tay, đánh răng, rửa mặt, xúc cơm, uống nước, mặc áo, xỏ dép, cất đồ chơi, đi vệ sinh — mỗi hoạt động gồm **3 bước nhỏ**, có thẻ minh họa, giọng đọc VieNeu-TTS offline theo từng bước và đồng hồ đếm.
-- **🌱 12 hoạt động Cơ thể khỏe – Con tự chăm mình (2–8 tuổi)**: 4 nhóm — **dinh dưỡng** (đĩa ăn nhiều màu, uống đủ nước, bữa sáng đủ chất), **giấc ngủ** (nghi thức ngủ ngon, ngủ đủ giấc, thức dậy thật vui), **vệ sinh** (che miệng khi ho, tắm sạch sẽ, rửa rau quả) và **vận động** (vận động ngoài trời, giữ thăng bằng, vươn vai buổi sáng). Mỗi hoạt động có 3 bước, ảnh minh họa Bé Gấu và giọng đọc VieNeu-TTS.
+- **🌱 12 hoạt động Cơ thể khỏe – Con tự chăm mình (2–8 tuổi)** được gộp vào đúng **2 chủ đề** của tab Vận Động & Tự Chăm Sóc: **Thể dục** (9 bài thể dục + 3 hoạt động vận động) và **Bé tự lập mỗi ngày** (9 hoạt động tự lập + 9 hoạt động dinh dưỡng, giấc ngủ, vệ sinh). Mỗi hoạt động có 3 bước, ảnh minh họa Bé Gấu và giọng đọc VieNeu-TTS.
 
-![Danh sách Cơ thể khỏe](docs/co-the-khoe-danh-sach.png)
+![Chủ đề Thể dục](docs/the-duc.png)
 
-![Màn hoạt động Cơ thể khỏe](docs/co-the-khoe.png)
+![Chủ đề Bé tự lập mỗi ngày](docs/be-tu-lap.png)
 
 ## Tạo lại tài nguyên
 

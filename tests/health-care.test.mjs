@@ -34,4 +34,10 @@ for (const group of groups) {
   assert.equal(HEALTH_ACTIVITIES.filter((activity) => activity.group === group).length, 3, `Nhóm ${group} phải có 3 hoạt động`);
 }
 
-console.log('✓ Cơ thể khỏe: 12 hoạt động, 4 nhóm, 48 ảnh và 48 file giọng đọc hợp lệ.');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.equal((html.match(/class="activity-section"/g) || []).length, 2, 'Tab chỉ được có 2 chủ đề');
+assert.ok(!html.includes('health-section'), 'Không còn mục Cơ thể khỏe riêng');
+assert.ok(html.includes('🌞 Thể dục'), 'Thiếu chủ đề Thể dục');
+assert.ok(html.includes('🧸 Bé tự lập mỗi ngày'), 'Thiếu chủ đề Bé tự lập mỗi ngày');
+
+console.log('✓ Cơ thể khỏe: 12 hoạt động đã gộp vào 2 chủ đề, 48 ảnh và 48 file giọng đọc hợp lệ.');

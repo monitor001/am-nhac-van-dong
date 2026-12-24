@@ -8,6 +8,8 @@ const EXERCISE_ACTIVITIES = YOGA_POSES.map((p) => ({
 }));
 const SELF_CARE = SELF_CARE_ACTIVITIES.map((p) => ({ ...p, kind: 'selfcare' }));
 const HEALTH_CARE = HEALTH_ACTIVITIES.map((p) => ({ ...p, kind: 'selfcare' }));
+const MOVEMENT_HEALTH = HEALTH_CARE.filter((p) => p.group === 'van-dong');
+const SELF_CARE_HEALTH = HEALTH_CARE.filter((p) => p.group !== 'van-dong');
 const ACTIVITIES = [...EXERCISE_ACTIVITIES, ...HEALTH_CARE, ...SELF_CARE];
 const VALID_DONE_IDS = new Set([...FOLK_RHYMES.map((x) => x.id), ...ACTIVITIES.map((x) => x.id)]);
 const AI_ART_IDS = new Set([
@@ -466,12 +468,8 @@ function renderActivityGrid(selector, items) {
 }
 
 function renderActivityGrids() {
-  renderActivityGrid('#yogaGrid', EXERCISE_ACTIVITIES);
-  renderActivityGrid('#selfCareGrid', SELF_CARE);
-  renderActivityGrid('#healthNutritionGrid', HEALTH_CARE.filter((a) => a.group === 'dinh-duong'));
-  renderActivityGrid('#healthSleepGrid', HEALTH_CARE.filter((a) => a.group === 'giac-ngu'));
-  renderActivityGrid('#healthHygieneGrid', HEALTH_CARE.filter((a) => a.group === 've-sinh'));
-  renderActivityGrid('#healthMovementGrid', HEALTH_CARE.filter((a) => a.group === 'van-dong'));
+  renderActivityGrid('#yogaGrid', [...EXERCISE_ACTIVITIES, ...MOVEMENT_HEALTH]);
+  renderActivityGrid('#selfCareGrid', [...SELF_CARE, ...SELF_CARE_HEALTH]);
 }
 
 function stopBreathingAnim() {
