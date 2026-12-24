@@ -204,6 +204,7 @@ const state = {
   activeYoga: null,
   stepIndex: 0,
   yogaSec: 15,
+  yogaRunning: false,
   yogaInterval: null,
   breathInterval: null,
   doneIds: loadDone(),
@@ -476,6 +477,74 @@ function stepAudioKey(pose, idx) {
   return `${pose.kind === 'selfcare' ? 'selfcare' : 'yoga'}-${pose.id}-s${idx + 1}`;
 }
 
+function updateYogaTimerButton() {
+  const btn = $('#btnStartYogaTimer');
+  if (!btn || !state.activeYoga) return;
+  if (state.yogaRunning) {
+    btn.textContent = '⏹️ Dừng bước này';
+  } else {
+    const steps = getSteps(state.activeYoga);
+    const idx = Math.min(state.stepIndex, steps.length - 1);
+    btn.textContent = `⏱️ Bắt đầu bước ${idx + 1} (${stepSeconds(state.activeYoga, idx)}s)`;
+  }
+}
+
+function stopYogaTimer() {
+  if (state.yogaInterval) {
+    clearInterval(state.yogaInterval);
+    state.yogaInterval = null;
+  }
+  state.yogaRunning = false;
+  if (state.activeYoga) {
+    const steps = getSteps(state.activeYoga);
+    const idx = Math.min(state.stepIndex, steps.length - 1);
+    state.yogaSec = stepSeconds(state.activeYoga, idx);
+    const timer = $('#yogaTimer');
+    if (timer) timer.textContent = `${state.yogaSec}s`;
+  }
+  updateYogaTimerButton();
+}
+
+function startYogaStepTimer() {
+  if (!state.activeYoga) return;
+  if (state.yogaInterval) {
+    clearInterval(state.yogaInterval);
+    state.yogaInterval = null;
+  }
+  const pose = state.activeYoga;
+  const steps = getSteps(pose);
+  const idx = state.stepIndex;
+  state.yogaSec = stepSeconds(pose, idx);
+  $('#yogaTimer').textContent = `${state.yogaSec}s`;
+  state.yogaRunning = true;
+  updateYogaTimerButton();
+  if (pose.breathing && !state.breathInterval) startBreathAnimation();
+  const step = steps[idx];
+  speakAudio(stepAudioKey(pose, idx), `${step.title}. ${step.text}`);
+  state.yogaInterval = setInterval(() => {
+    state.yogaSec -= 1;
+    $('#yogaTimer').textContent = `${Math.max(0, state.yogaSec)}s`;
+    if (state.yogaSec <= 0) {
+      clearInterval(state.yogaInterval);
+      state.yogaInterval = null;
+      state.yogaRunning = false;
+      playDrum('bell');
+      if (idx < steps.length - 1) {
+        stopVoice();
+        showToast(`✅ Xong bước ${idx + 1}! Sang bước ${idx + 2} nhé!`);
+        state.stepIndex = idx + 1;
+        renderActiveStep();
+        startYogaStepTimer();
+      } else {
+        markDone(pose.id);
+        renderActivityGrids();
+        showToast(`🎉 Hoan hô! Bé đã làm xong ${pose.title}!`);
+        updateYogaTimerButton();
+      }
+    }
+  }, 1000);
+}
+
 function startBreathAnimation() {
   let inhale = true;
   const circle = $('#breathCircle');
@@ -525,8 +594,7 @@ function renderActiveStep() {
     btn.addEventListener('click', () => {
       const next = Number(btn.dataset.step);
       if (next === state.stepIndex) return;
-      clearInterval(state.yogaInterval);
-      state.yogaInterval = null;
+      stopYogaTimer();
       stopBreathingAnim();
       stopVoice();
       state.stepIndex = next;
@@ -536,7 +604,8 @@ function renderActiveStep() {
 
   state.yogaSec = stepSeconds(pose, idx);
   $('#yogaTimer').textContent = `${state.yogaSec}s`;
-  $('#btnStartYogaTimer').textContent = `⏱️ Bắt đầu bước ${idx + 1} (${state.yogaSec}s)`;
+  state.yogaRunning = false;
+  updateYogaTimerButton();
   $('#btnSpeakYoga').textContent = '🔊 Nghe bước này';
   $('#btnNextStep').hidden = idx === steps.length - 1;
 }
@@ -544,8 +613,7 @@ function renderActiveStep() {
 function openYoga(id) {
   const pose = ACTIVITIES.find((y) => y.id === id);
   if (!pose) return;
-  clearInterval(state.yogaInterval);
-  state.yogaInterval = null;
+  stopYogaTimer();
   stopBreathingAnim();
   stopVoice();
   state.activeYoga = pose;
@@ -561,7 +629,8 @@ function bindEvents() {
       stopVoice();
       stopSongAutoPlay();
       updatePianoUI();
-      clearInterval(state.yogaInterval);
+      stopYogaTimer();
+      stopBreathingAnim();
       state.tab = btn.dataset.tab;
       $$('.tab-btn').forEach((b) => {
         const on = b === btn;
@@ -604,8 +673,7 @@ function bindEvents() {
   });
 
   $('#btnCloseYoga').addEventListener('click', () => {
-    clearInterval(state.yogaInterval);
-    state.yogaInterval = null;
+    stopYogaTimer();
     stopBreathingAnim();
     stopVoice();
     $('#yogaStage').hidden = true;
@@ -621,40 +689,20 @@ function bindEvents() {
 
   $('#btnStartYogaTimer').addEventListener('click', () => {
     if (!state.activeYoga) return;
-    clearInterval(state.yogaInterval);
-    const pose = state.activeYoga;
-    const steps = getSteps(pose);
-    const idx = state.stepIndex;
-    state.yogaSec = stepSeconds(pose, idx);
-    $('#yogaTimer').textContent = `${state.yogaSec}s`;
-    const step = steps[idx];
-    speakAudio(stepAudioKey(pose, idx), `${step.title}. ${step.text}`);
-    state.yogaInterval = setInterval(() => {
-      state.yogaSec -= 1;
-      $('#yogaTimer').textContent = `${state.yogaSec}s`;
-      if (state.yogaSec <= 0) {
-        clearInterval(state.yogaInterval);
-        state.yogaInterval = null;
-        playDrum('bell');
-        if (idx < steps.length - 1) {
-          showToast(`✅ Xong bước ${idx + 1}! Sang bước ${idx + 2} nhé!`);
-          state.stepIndex = idx + 1;
-          renderActiveStep();
-        } else {
-          markDone(pose.id);
-          renderActivityGrids();
-          showToast(`🎉 Hoan hô! Bé đã làm xong ${pose.title}!`);
-        }
-      }
-    }, 1000);
+    if (state.yogaRunning) {
+      stopYogaTimer();
+      stopVoice();
+      stopBreathingAnim();
+      return;
+    }
+    startYogaStepTimer();
   });
 
   $('#btnNextStep').addEventListener('click', () => {
     if (!state.activeYoga) return;
     const steps = getSteps(state.activeYoga);
     if (state.stepIndex >= steps.length - 1) return;
-    clearInterval(state.yogaInterval);
-    state.yogaInterval = null;
+    stopYogaTimer();
     stopVoice();
     state.stepIndex += 1;
     renderActiveStep();
