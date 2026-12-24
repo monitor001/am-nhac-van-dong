@@ -7,6 +7,7 @@
 - **🖼️ Thẻ minh họa Bé Gấu theo từng bước** cho mỗi bài thể dục và hoạt động tự lập: bìa là bảng 3 bước, mỗi bước có tranh lớn + hướng dẫn riêng. Cả 9 bài thể dục và 9 hoạt động tự lập dùng ảnh AI FLUX (jpg) trong `assets/cards/`; file SVG gốc được giữ làm dự phòng.
 - **🧸 9 hoạt động Bé Tự Lập mỗi ngày**: rửa tay, đánh răng, rửa mặt, xúc cơm, uống nước, mặc áo, xỏ dép, cất đồ chơi, đi vệ sinh — mỗi hoạt động gồm **3 bước nhỏ**, có thẻ minh họa, giọng đọc VieNeu-TTS offline theo từng bước và đồng hồ đếm.
 - **🌱 12 hoạt động Cơ thể khỏe – Con tự chăm mình (2–8 tuổi)** được gộp vào đúng **2 chủ đề** của tab Vận Động & Tự Chăm Sóc: **Thể dục** (9 bài thể dục + 3 hoạt động vận động) và **Bé tự lập mỗi ngày** (9 hoạt động tự lập + 9 hoạt động dinh dưỡng, giấc ngủ, vệ sinh). Mỗi hoạt động có 3 bước, ảnh minh họa Bé Gấu và giọng đọc VieNeu-TTS.
+- 12 hoạt động này cũng đã được chuyển thể thành **12 truyện tranh 4 trang** trong app Truyện Tranh Cổ Tích (mục “Cơ thể khỏe”).
 
 ![Chủ đề Thể dục](docs/the-duc.png)
 
