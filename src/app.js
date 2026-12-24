@@ -19,6 +19,15 @@ const AI_ART_IDS = new Set([
   'td-bat-nhay',
   'td-tha-long',
   'td-tap-tho-bong',
+  'tl-rua-tay',
+  'tl-danh-rang',
+  'tl-rua-mat',
+  'tl-xuc-com',
+  'tl-uong-nuoc',
+  'tl-mac-ao',
+  'tl-xo-dep',
+  'tl-cat-do',
+  'tl-ve-sinh',
 ]);
 const cardArt = (id, suffix = '') => (
   AI_ART_IDS.has(id)
