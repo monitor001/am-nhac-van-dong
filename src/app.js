@@ -49,6 +49,7 @@ const cardArt = (id, suffix = '') => (
     ? `./assets/cards/${id}${suffix}.jpg`
     : `./assets/cards/${id}${suffix}.svg`
 );
+const comicArt = (id, suffix = '') => `./assets/comic/${id}${suffix}.jpg`;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -217,6 +218,7 @@ const state = {
   autoPlaying: false,
   autoPlayTimer: null,
   activeYoga: null,
+  comicPage: 0,
   stepIndex: 0,
   yogaSec: 15,
   yogaRunning: false,
@@ -444,24 +446,24 @@ function renderActivityGrid(selector, items) {
     return `
     <article class="yoga-card activity-card ${done ? 'done' : ''}" data-activity="${a.id}" role="button" tabindex="0" aria-label="${a.title}">
       <div class="activity-art">
-        <img src="${cardArt(a.id)}" alt="${a.title}" loading="lazy" />
+        <img src="${comicArt(a.id)}" alt="${a.title}" loading="lazy" onerror="this.onerror=null;this.src='${cardArt(a.id)}'" />
         <span class="activity-tag">${tag}</span>
         ${done ? '<span class="activity-star" aria-label="Đã hoàn thành">⭐</span>' : ''}
       </div>
       <div class="activity-body">
         <h3>${a.title}</h3>
         <p>${a.short}</p>
-        <div class="activity-cta">${done ? '⭐ Đã hoàn thành' : `Bấm để làm ${stepCount} bước →`}</div>
+        <div class="activity-cta">${done ? '⭐ Đã hoàn thành' : '📖 Đọc truyện tranh →'}</div>
       </div>
     </article>`;
   }).join('');
 
   $$('.yoga-card', grid).forEach((card) => {
-    card.addEventListener('click', () => openYoga(card.dataset.activity));
+    card.addEventListener('click', () => openComic(card.dataset.activity));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openYoga(card.dataset.activity);
+        openComic(card.dataset.activity);
       }
     });
   });
@@ -588,7 +590,7 @@ function renderActiveStep() {
   $('#yogaTitle').textContent = `${pose.emoji} ${pose.title}`;
   $('#yogaStepLabel').textContent = `Bước ${idx + 1}/${steps.length}: ${step.title}`;
 
-  const art = `<img class="stage-art" src="${cardArt(pose.id, `-s${idx + 1}`)}" alt="${pose.title} - bước ${idx + 1}" />`;
+  const art = `<img class="stage-art" src="${comicArt(pose.id, `-s${idx + 1}`)}" alt="${pose.title} - bước ${idx + 1}" onerror="this.onerror=null;this.src='${cardArt(pose.id, `-s${idx + 1}`)}'" />`;
   if (pose.breathing) {
     $('#yogaVisual').innerHTML = `${art}
       <div class="breath-wrap">
@@ -602,7 +604,7 @@ function renderActiveStep() {
   $('#yogaGuide').textContent = step.text;
   $('#stepStrip').innerHTML = steps.map((s, i) => `
     <button class="step-chip ${i === idx ? 'active' : ''}" data-step="${i}" type="button" aria-pressed="${i === idx}" aria-label="Bước ${i + 1}: ${s.title}">
-      <img src="${cardArt(pose.id, `-s${i + 1}`)}" alt="" loading="lazy" />
+      <img src="${comicArt(pose.id, `-s${i + 1}`)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${cardArt(pose.id, `-s${i + 1}`)}'" />
       <span class="step-no">${i + 1}</span>
       <strong>${s.title}</strong>
     </button>`).join('');
@@ -626,6 +628,81 @@ function renderActiveStep() {
   $('#btnNextStep').hidden = idx === steps.length - 1;
 }
 
+function getComicPages(pose) {
+  const steps = getSteps(pose);
+  const prefix = pose.kind === 'selfcare' ? 'selfcare' : 'yoga';
+  return [
+    {
+      image: comicArt(pose.id),
+      fallback: cardArt(pose.id),
+      kicker: 'Trang bìa',
+      text: pose.guide,
+      audioKey: `${prefix}-${pose.id}`,
+      speech: `${pose.title}. ${pose.guide}`,
+      alt: pose.title,
+    },
+    ...steps.map((step, index) => ({
+      image: comicArt(pose.id, `-s${index + 1}`),
+      fallback: cardArt(pose.id, `-s${index + 1}`),
+      kicker: `Bước ${index + 1}/${steps.length}`,
+      text: `${step.title}. ${step.text}`,
+      audioKey: stepAudioKey(pose, index),
+      speech: `${step.title}. ${step.text}`,
+      alt: `${pose.title} - bước ${index + 1}`,
+    })),
+  ];
+}
+
+function renderComicPage() {
+  const pose = state.activeYoga;
+  if (!pose) return;
+  const pages = getComicPages(pose);
+  const index = Math.max(0, Math.min(state.comicPage, pages.length - 1));
+  state.comicPage = index;
+  const page = pages[index];
+  $('#comicTitle').textContent = `${pose.emoji} ${pose.title}`;
+  $('#comicPage').textContent = `Trang ${index + 1}/${pages.length}`;
+  const image = $('#comicImage');
+  image.src = page.image;
+  image.alt = page.alt;
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = page.fallback;
+  };
+  $('#comicKicker').textContent = page.kicker;
+  $('#comicText').textContent = page.text;
+  $('#btnComicPrev').disabled = index === 0;
+  $('#btnComicNext').disabled = index === pages.length - 1;
+  $('#comicDots').innerHTML = pages
+    .map((_, i) => `<span class="comic-dot ${i === index ? 'active' : ''}"></span>`)
+    .join('');
+}
+
+function openComic(id) {
+  const pose = ACTIVITIES.find((y) => y.id === id);
+  if (!pose) return;
+  stopYogaTimer();
+  stopBreathingAnim();
+  stopVoice();
+  state.activeYoga = pose;
+  state.comicPage = 0;
+  state.stepIndex = 0;
+  $('#yogaStage').hidden = true;
+  $('#comicStage').hidden = false;
+  renderComicPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openPracticeFromComic() {
+  if (!state.activeYoga) return;
+  stopVoice();
+  state.stepIndex = 0;
+  $('#comicStage').hidden = true;
+  $('#yogaStage').hidden = false;
+  renderActiveStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function openYoga(id) {
   const pose = ACTIVITIES.find((y) => y.id === id);
   if (!pose) return;
@@ -634,6 +711,7 @@ function openYoga(id) {
   stopVoice();
   state.activeYoga = pose;
   state.stepIndex = 0;
+  $('#comicStage').hidden = true;
   $('#yogaStage').hidden = false;
   renderActiveStep();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -693,6 +771,40 @@ function bindEvents() {
     stopBreathingAnim();
     stopVoice();
     $('#yogaStage').hidden = true;
+  });
+
+  $('#btnCloseComic').addEventListener('click', () => {
+    stopVoice();
+    $('#comicStage').hidden = true;
+  });
+
+  $('#btnComicPrev').addEventListener('click', () => {
+    if (!state.activeYoga || state.comicPage <= 0) return;
+    stopVoice();
+    state.comicPage -= 1;
+    renderComicPage();
+  });
+
+  $('#btnComicNext').addEventListener('click', () => {
+    if (!state.activeYoga) return;
+    const pages = getComicPages(state.activeYoga);
+    if (state.comicPage >= pages.length - 1) return;
+    stopVoice();
+    state.comicPage += 1;
+    renderComicPage();
+  });
+
+  $('#btnComicRead').addEventListener('click', () => {
+    if (!state.activeYoga) return;
+    const pages = getComicPages(state.activeYoga);
+    const page = pages[Math.max(0, Math.min(state.comicPage, pages.length - 1))];
+    if (page) speakAudio(page.audioKey, page.speech);
+  });
+
+  $('#btnComicPractice').addEventListener('click', openPracticeFromComic);
+
+  $('#btnYogaComic').addEventListener('click', () => {
+    if (state.activeYoga) openComic(state.activeYoga.id);
   });
 
   $('#btnSpeakYoga').addEventListener('click', () => {

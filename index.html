@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <header class="topbar">
@@ -90,6 +90,29 @@
 
     <!-- TAB 3: CƠ THỂ KHỎE + 9 BÀI THỂ DỤC + 9 HOẠT ĐỘNG BÉ TỰ LẬP -->
     <section class="panel" id="panelYoga" hidden>
+      <div class="comic-stage" id="comicStage" hidden>
+        <div class="comic-head">
+          <button class="btn-back" id="btnCloseComic" type="button">← Danh sách</button>
+          <h3 id="comicTitle">Truyện tranh</h3>
+          <span class="comic-page" id="comicPage">Trang 1/4</span>
+        </div>
+        <div class="comic-book">
+          <div class="comic-art">
+            <img id="comicImage" src="" alt="" />
+          </div>
+          <div class="comic-caption">
+            <span class="comic-kicker" id="comicKicker">Trang bìa</span>
+            <p id="comicText"></p>
+          </div>
+        </div>
+        <div class="comic-dots" id="comicDots" aria-hidden="true"></div>
+        <div class="comic-actions">
+          <button class="btn-back" id="btnComicPrev" type="button">← Trang trước</button>
+          <button class="btn-main" id="btnComicRead" type="button">🔊 Đọc trang</button>
+          <button class="btn-next" id="btnComicNext" type="button">Trang sau →</button>
+          <button class="btn-green" id="btnComicPractice" type="button">🏃 Tập theo bước</button>
+        </div>
+      </div>
       <div class="yoga-stage" id="yogaStage" hidden>
         <div class="yoga-stage-head">
           <button class="btn-back" id="btnCloseYoga" type="button">← Danh sách bài tập</button>
@@ -104,13 +127,14 @@
           <button class="btn-main" id="btnSpeakYoga" type="button">🔊 Nghe bước này</button>
           <button class="btn-green" id="btnStartYogaTimer" type="button">⏱️ Bắt đầu bước 1</button>
           <button class="btn-next" id="btnNextStep" type="button">Bước tiếp theo →</button>
+          <button class="btn-back" id="btnYogaComic" type="button">📖 Đọc dạng truyện</button>
         </div>
       </div>
       <div class="activity-section">
         <div class="activity-section-head">
           <div>
             <h2>🌞 Thể dục</h2>
-            <p>12 hoạt động vận động: 9 bài thể dục buổi sáng và 3 hoạt động vận động ngoài trời, giữ thăng bằng, vươn vai. Mỗi bài gồm 3 bước nhỏ — bấm vào thẻ để xem tranh, nghe hướng dẫn và tập cùng bé.</p>
+            <p>12 hoạt động vận động: 9 bài thể dục buổi sáng và 3 hoạt động vận động ngoài trời, giữ thăng bằng, vươn vai. Mỗi bài là một truyện tranh nhiều trang (bìa + 3 bước); cần tập cùng đồng hồ thì bấm “Tập theo bước”.</p>
           </div>
         </div>
         <div class="yoga-grid" id="yogaGrid"></div>
@@ -119,7 +143,7 @@
         <div class="activity-section-head">
           <div>
             <h2>🧸 Bé tự lập mỗi ngày</h2>
-            <p>18 hoạt động rèn nếp tự chăm sóc: rửa tay, đánh răng, xúc cơm, mặc áo, xỏ dép, cất đồ chơi, dinh dưỡng, giấc ngủ và vệ sinh. Mỗi hoạt động gồm 3 bước nhỏ, bé làm cùng ba mẹ mỗi ngày nhé!</p>
+            <p>18 hoạt động rèn nếp tự chăm sóc: rửa tay, đánh răng, xúc cơm, mặc áo, xỏ dép, cất đồ chơi, dinh dưỡng, giấc ngủ và vệ sinh. Mỗi hoạt động là một truyện tranh nhiều trang, bé đọc cùng ba mẹ mỗi ngày nhé!</p>
           </div>
         </div>
         <div class="yoga-grid" id="selfCareGrid"></div>
@@ -128,6 +152,6 @@
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=18"></script>
+  <script type="module" src="./src/app.js?v=21"></script>
 </body>
 </html>

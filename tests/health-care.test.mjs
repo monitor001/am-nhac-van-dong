@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HEALTH_ACTIVITIES } from '../src/data.js';
+import { HEALTH_ACTIVITIES, SELF_CARE_ACTIVITIES, YOGA_POSES } from '../src/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const cardsDir = path.join(root, 'assets', 'cards');
 const audioDir = path.join(root, 'assets', 'audio');
+const comicDir = path.join(root, 'assets', 'comic');
 
 const groups = ['dinh-duong', 'giac-ngu', 've-sinh', 'van-dong'];
 assert.equal(HEALTH_ACTIVITIES.length, 12, 'Cần đúng 12 hoạt động Cơ thể khỏe');
@@ -34,10 +35,24 @@ for (const group of groups) {
   assert.equal(HEALTH_ACTIVITIES.filter((activity) => activity.group === group).length, 3, `Nhóm ${group} phải có 3 hoạt động`);
 }
 
+const allActivities = [...YOGA_POSES, ...SELF_CARE_ACTIVITIES, ...HEALTH_ACTIVITIES];
+assert.equal(allActivities.length, 30, 'Phải có đủ 30 bài tập & hoạt động để dựng truyện tranh');
+for (const activity of allActivities) {
+  assert.equal(activity.steps?.length, 3, `Mỗi truyện phải có bìa + 3 bước: ${activity.id}`);
+  for (const name of [activity.id, `${activity.id}-s1`, `${activity.id}-s2`, `${activity.id}-s3`]) {
+    assert.ok(fs.existsSync(path.join(comicDir, `${name}.jpg`)), `Thiếu ảnh truyện tranh: ${name}.jpg`);
+  }
+}
+
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.equal((html.match(/class="activity-section"/g) || []).length, 2, 'Tab chỉ được có 2 chủ đề');
 assert.ok(!html.includes('health-section'), 'Không còn mục Cơ thể khỏe riêng');
 assert.ok(html.includes('🌞 Thể dục'), 'Thiếu chủ đề Thể dục');
 assert.ok(html.includes('🧸 Bé tự lập mỗi ngày'), 'Thiếu chủ đề Bé tự lập mỗi ngày');
+assert.ok(html.includes('id="comicStage"'), 'Thiếu màn truyện tranh');
+assert.ok(html.includes('Tập theo bước'), 'Thiếu nút chuyển sang tập theo bước');
+const appJs = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+assert.ok(appJs.includes('function openComic'), 'Thiếu chức năng mở truyện tranh');
+assert.ok(appJs.includes('function getComicPages'), 'Thiếu dựng trang truyện 4 trang');
 
-console.log('✓ Cơ thể khỏe: 12 hoạt động đã gộp vào 2 chủ đề, 48 ảnh và 48 file giọng đọc hợp lệ.');
+console.log('✓ 30 bài tập/hoạt động: 2 chủ đề, truyện tranh nhiều trang, ảnh và giọng đọc hợp lệ.');

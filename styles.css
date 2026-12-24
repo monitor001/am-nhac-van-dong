@@ -851,3 +851,153 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     gap: 12px;
   }
 }
+
+/* ===== Truyện tranh cho bài tập & hoạt động ===== */
+.comic-stage {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 2px solid #fbcfe8;
+  background: linear-gradient(180deg, #fff7fb, #ffffff);
+  text-align: center;
+}
+
+.comic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.comic-head h3 {
+  flex: 1 1 160px;
+  margin: 0;
+  color: #be185d;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.comic-page {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fce7f3;
+  color: #9d174d;
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+
+.comic-book {
+  max-width: 720px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid #f9a8d4;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(190, 24, 93, 0.14);
+  text-align: left;
+}
+
+.comic-art {
+  background: #fce7f3;
+}
+
+.comic-art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.comic-caption {
+  padding: 13px 17px 15px;
+  border-top: 2px dashed #fcd34d;
+  background: #fffdf5;
+}
+
+.comic-kicker {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #fce7f3;
+  color: #be185d;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.comic-caption p {
+  margin: 0;
+  color: #3f3f46;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.comic-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.comic-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fbcfe8;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.comic-dot.active {
+  background: #be185d;
+  transform: scale(1.3);
+}
+
+.comic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.comic-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .comic-stage {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .comic-head {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .comic-head h3 {
+    flex-basis: 100%;
+    order: -1;
+    font-size: 1rem;
+  }
+  .comic-book {
+    border-width: 2px;
+    border-radius: 16px;
+  }
+  .comic-caption {
+    padding: 10px;
+  }
+  .comic-caption p {
+    font-size: 0.88rem;
+  }
+  .comic-actions {
+    gap: 7px;
+  }
+  .comic-actions button {
+    padding: 9px 11px;
+    font-size: 0.82rem;
+  }
+}
