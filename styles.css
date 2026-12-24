@@ -852,6 +852,487 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   }
 }
 
+/* ===== Trình đọc truyện tranh toàn màn hình ===== */
+body.comic-open {
+  overflow: hidden;
+}
+
+.comic-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  color: #fff8ea;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 228, 190, 0.28), transparent 55%),
+    linear-gradient(160deg, #402316, #2a1710 58%, #1d110c);
+}
+
+.comic-reader[hidden] {
+  display: none;
+}
+
+.comic-reader-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(9px + env(safe-area-inset-top, 0px)) 16px 9px;
+  background: rgba(24, 12, 8, 0.78);
+  border-bottom: 1px solid rgba(255, 220, 180, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.comic-reader-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.comic-reader-heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.comic-reader-heading span {
+  font-size: 12px;
+  color: #f7d7b5;
+  font-weight: 700;
+}
+
+.comic-reader-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 235, 210, 0.24);
+  background: rgba(255, 245, 230, 0.1);
+  color: #fff8ea;
+  padding: 9px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.comic-reader-btn.primary {
+  background: linear-gradient(180deg, #f9a8d4, #ec4899);
+  border-color: #f9a8d4;
+  color: #3b0a22;
+}
+
+.comic-reader-btn.read {
+  background: linear-gradient(180deg, #e879f9, #be185d);
+  border-color: #f0abfc;
+  color: #fff;
+}
+
+.comic-reader-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.comic-reader-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 14px 82px;
+  overflow: hidden;
+}
+
+.comic-reader-book-wrap {
+  width: 100%;
+  max-width: 1040px;
+  filter: drop-shadow(0 26px 36px rgba(0, 0, 0, 0.42));
+  border-radius: 8px;
+  background: #fdf6e8;
+}
+
+#comicBook {
+  width: 100%;
+}
+
+.comic-reader-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 8;
+}
+
+.comic-reader-progress span {
+  display: block;
+  height: 100%;
+  width: 12.5%;
+  background: linear-gradient(90deg, #f472b6, #fb923c);
+  transition: width 0.3s ease;
+}
+
+.comic-reader-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(22, 10, 6, 0.96), rgba(22, 10, 6, 0.55) 72%, transparent);
+}
+
+.comic-reader-controls .comic-reader-btn {
+  padding: 11px 16px;
+  font-size: 14px;
+}
+
+/* Trang sách và chữ in trên trang */
+.book-page {
+  position: relative;
+  overflow: hidden;
+  background: #fdf6e8;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.book-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.page-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 85% at 50% 50%, transparent 68%, rgba(120, 80, 40, 0.14) 100%),
+    linear-gradient(90deg, rgba(120, 80, 40, 0.16), transparent 7%, transparent 93%, rgba(120, 80, 40, 0.16));
+  mix-blend-mode: multiply;
+}
+
+.page-gutter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page-gutter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  background: linear-gradient(90deg, rgba(90, 60, 30, 0.2), transparent);
+}
+
+.page-gutter::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 26px;
+  background: linear-gradient(270deg, rgba(90, 60, 30, 0.2), transparent);
+}
+
+.page-text {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: calc(var(--u, 4.3px) * 3.5);
+  line-height: 1.38;
+  color: #3a2a1e;
+  text-align: left;
+  pointer-events: none;
+  border-radius: calc(var(--u, 4.3px) * 1.4);
+  padding: calc(var(--u, 4.3px) * 1.5) calc(var(--u, 4.3px) * 1.8);
+  text-shadow:
+    0 0 calc(var(--u, 4.3px) * 1.6) rgba(255, 250, 238, 0.95),
+    0 0 calc(var(--u, 4.3px) * 3.2) rgba(255, 250, 238, 0.7),
+    0 calc(var(--u, 4.3px) * 0.25) 0 rgba(255, 255, 255, 0.85);
+}
+
+.book-page.has-text-wash::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 238, 0.95) 0%,
+    rgba(255, 250, 238, 0.78) 45%,
+    rgba(255, 250, 238, 0) 100%
+  );
+}
+
+.book-page.is-reading .page-text:not(.is-cover) {
+  box-shadow:
+    0 0 0 calc(var(--u, 4.3px) * 0.35) rgba(240, 161, 58, 0.85),
+    0 0 calc(var(--u, 4.3px) * 3.2) rgba(240, 161, 58, 0.45);
+}
+
+.page-text.is-cover {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page-text.is-cover .cover-kicker {
+  font-size: calc(var(--u, 4.3px) * 1.55);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a5a2b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  margin-bottom: calc(var(--u, 4.3px) * 1.1);
+}
+
+.page-text.is-cover .cover-title {
+  font-size: calc(var(--u, 4.3px) * 7.4);
+  font-weight: 900;
+  line-height: 1.06;
+  color: #5a3520;
+  text-shadow:
+    0 2px 0 rgba(255, 247, 230, 0.95),
+    0 calc(var(--u, 4.3px) * 0.7) calc(var(--u, 4.3px) * 1.6) rgba(90, 50, 20, 0.28);
+}
+
+.page-text.is-cover .cover-sub {
+  display: block;
+  margin-top: calc(var(--u, 4.3px) * 1.4);
+  font-size: calc(var(--u, 4.3px) * 2.45);
+  line-height: 1.3;
+  color: #6b4428;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.page-text.is-cover .cover-age {
+  display: inline-block;
+  margin-top: calc(var(--u, 4.3px) * 1.6);
+  padding: calc(var(--u, 4.3px) * 0.45) calc(var(--u, 4.3px) * 1.4);
+  border-radius: 999px;
+  background: #b8442c;
+  color: #fff8e9;
+  font-size: calc(var(--u, 4.3px) * 1.9);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.page-text.dropcap::first-letter {
+  font-size: 1.5em;
+  font-weight: 800;
+  color: #b8442c;
+  line-height: 0.95;
+  padding-right: 0.04em;
+}
+
+@media (max-width: 700px) {
+  .comic-reader-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .comic-reader-heading {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .comic-reader-bar .comic-reader-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .comic-reader-stage {
+    padding: 8px 8px 78px;
+  }
+  .comic-reader-controls {
+    gap: 6px;
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .comic-reader-controls .comic-reader-btn {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
+
+/* ===== Trang sách truyện tranh ===== */
+.comic-book {
+  perspective: 1400px;
+}
+
+.comic-page {
+  position: relative;
+  overflow: hidden;
+  background: #fce7f3;
+  transform-origin: left center;
+}
+
+.comic-page > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.comic-overlay {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 19px 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 245, 0) 0%,
+    rgba(255, 253, 245, 0.94) 26%,
+    rgba(255, 253, 245, 0.99) 100%
+  );
+}
+
+.comic-page.is-cover .comic-overlay {
+  top: 0;
+  bottom: auto;
+  padding: 20px 22px 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 245, 0.98) 0%,
+    rgba(255, 253, 245, 0.9) 68%,
+    rgba(255, 253, 245, 0) 100%
+  );
+  text-align: center;
+}
+
+.comic-page.is-back .comic-overlay {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(255, 253, 245, 0.9);
+}
+
+.comic-cover-title {
+  margin: 0 0 5px;
+  color: #5a3520;
+  font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.comic-page.is-cover .comic-kicker {
+  margin-bottom: 8px;
+}
+
+.comic-overlay p {
+  margin: 0;
+  color: #3f3f46;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.comic-page.is-cover .comic-overlay p {
+  font-size: 0.92rem;
+  color: #5f5a4e;
+}
+
+.comic-page.is-back .comic-overlay p {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  color: #5a3520;
+  font-weight: 700;
+}
+
+.comic-progress {
+  height: 8px;
+  max-width: 720px;
+  margin: 12px auto;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fce7f3;
+  border: 1px solid #fbcfe8;
+}
+
+.comic-progress span {
+  display: block;
+  height: 100%;
+  width: 12.5%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f472b6, #be185d);
+  transition: width 0.3s ease;
+}
+
+.comic-page.turn-next {
+  animation: comicTurnNext 0.28s ease-out both;
+}
+
+.comic-page.turn-prev {
+  animation: comicTurnPrev 0.28s ease-out both;
+}
+
+@keyframes comicTurnNext {
+  from { opacity: 0.35; transform: rotateY(-10deg) translateX(10px); }
+  to { opacity: 1; transform: rotateY(0) translateX(0); }
+}
+
+@keyframes comicTurnPrev {
+  from { opacity: 0.35; transform: rotateY(10deg) translateX(-10px); }
+  to { opacity: 1; transform: rotateY(0) translateX(0); }
+}
+
+@media (max-width: 560px) {
+  .comic-overlay {
+    padding: 11px 12px 13px;
+  }
+  .comic-page.is-cover .comic-overlay {
+    padding: 14px 13px 12px;
+  }
+  .comic-cover-title {
+    font-size: 1.35rem;
+  }
+  .comic-overlay p {
+    font-size: 0.83rem;
+  }
+  .comic-page.is-cover .comic-overlay p {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .comic-page.is-back .comic-overlay p {
+    font-size: 0.9rem;
+  }
+  .comic-progress {
+    margin: 8px auto;
+  }
+}
+
 /* ===== Truyện tranh cho bài tập & hoạt động ===== */
 .comic-stage {
   margin-bottom: 16px;
@@ -879,7 +1360,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   line-height: 1.3;
 }
 
-.comic-page {
+.comic-page-number {
   padding: 6px 11px;
   border-radius: 999px;
   background: #fce7f3;

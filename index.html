@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#ec4899" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <header class="topbar">
@@ -90,29 +90,6 @@
 
     <!-- TAB 3: CƠ THỂ KHỎE + 9 BÀI THỂ DỤC + 9 HOẠT ĐỘNG BÉ TỰ LẬP -->
     <section class="panel" id="panelYoga" hidden>
-      <div class="comic-stage" id="comicStage" hidden>
-        <div class="comic-head">
-          <button class="btn-back" id="btnCloseComic" type="button">← Danh sách</button>
-          <h3 id="comicTitle">Truyện tranh</h3>
-          <span class="comic-page" id="comicPage">Trang 1/4</span>
-        </div>
-        <div class="comic-book">
-          <div class="comic-art">
-            <img id="comicImage" src="" alt="" />
-          </div>
-          <div class="comic-caption">
-            <span class="comic-kicker" id="comicKicker">Trang bìa</span>
-            <p id="comicText"></p>
-          </div>
-        </div>
-        <div class="comic-dots" id="comicDots" aria-hidden="true"></div>
-        <div class="comic-actions">
-          <button class="btn-back" id="btnComicPrev" type="button">← Trang trước</button>
-          <button class="btn-main" id="btnComicRead" type="button">🔊 Đọc trang</button>
-          <button class="btn-next" id="btnComicNext" type="button">Trang sau →</button>
-          <button class="btn-green" id="btnComicPractice" type="button">🏃 Tập theo bước</button>
-        </div>
-      </div>
       <div class="yoga-stage" id="yogaStage" hidden>
         <div class="yoga-stage-head">
           <button class="btn-back" id="btnCloseYoga" type="button">← Danh sách bài tập</button>
@@ -151,7 +128,32 @@
     </section>
   </main>
 
+  <!-- Trình đọc truyện tranh toàn màn hình -->
+  <div id="comicReader" class="comic-reader" hidden role="dialog" aria-modal="true" aria-label="Truyện tranh">
+    <header class="comic-reader-bar">
+      <button class="comic-reader-btn primary" id="btnComicReaderBack" type="button">← Danh sách</button>
+      <div class="comic-reader-heading">
+        <strong id="comicReaderTitle">Truyện tranh</strong>
+        <span id="comicReaderCounter">Trang 1-2 / 8</span>
+      </div>
+      <button class="comic-reader-btn" id="btnComicReaderPractice" type="button">🏃 Tập theo bước</button>
+    </header>
+    <div class="comic-reader-stage" id="comicReaderStage">
+      <div class="comic-reader-book-wrap">
+        <div id="comicBook"></div>
+      </div>
+    </div>
+    <div class="comic-reader-progress" aria-hidden="true"><span id="comicReaderProgressFill"></span></div>
+    <div class="comic-reader-controls">
+      <button class="comic-reader-btn" id="btnComicReaderPrev" type="button">← Trang trước</button>
+      <button class="comic-reader-btn read" id="btnComicReaderRead" type="button">🔊 Đọc trang</button>
+      <button class="comic-reader-btn" id="btnComicReaderAuto" type="button" aria-pressed="false">▶️ Tự động</button>
+      <button class="comic-reader-btn primary" id="btnComicReaderNext" type="button">Trang sau →</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js?v=21"></script>
+  <script src="./vendor/page-flip.browser.js"></script>
+  <script type="module" src="./src/app.js?v=28"></script>
 </body>
 </html>

@@ -219,6 +219,10 @@ const state = {
   autoPlayTimer: null,
   activeYoga: null,
   comicPage: 0,
+  comicAuto: false,
+  comicSpeaking: false,
+  comicFlip: null,
+  comicShowCover: true,
   stepIndex: 0,
   yogaSec: 15,
   yogaRunning: false,
@@ -631,51 +635,286 @@ function renderActiveStep() {
 function getComicPages(pose) {
   const steps = getSteps(pose);
   const prefix = pose.kind === 'selfcare' ? 'selfcare' : 'yoga';
-  return [
+  const groupLabel = pose.kind === 'exercise' ? 'Thể dục' : 'Tự chăm sóc';
+  const pages = [
     {
-      image: comicArt(pose.id),
-      fallback: cardArt(pose.id),
-      kicker: 'Trang bìa',
-      text: pose.guide,
+      image: `./assets/comic-pages/${pose.id}-p0.webp`,
+      kind: 'cover',
+      kicker: 'Truyện tranh Cơ thể khỏe',
+      title: pose.title,
+      subtitle: `${groupLabel} · 2–8 tuổi`,
       audioKey: `${prefix}-${pose.id}`,
       speech: `${pose.title}. ${pose.guide}`,
       alt: pose.title,
+      textBox: { type: 'cover', x: 4, y: 3, w: 92, align: 'center' },
+      wash: true,
     },
-    ...steps.map((step, index) => ({
-      image: comicArt(pose.id, `-s${index + 1}`),
-      fallback: cardArt(pose.id, `-s${index + 1}`),
-      kicker: `Bước ${index + 1}/${steps.length}`,
+  ];
+  steps.forEach((step, index) => {
+    const number = index + 1;
+    const base = number * 2 - 1;
+    pages.push({
+      image: `./assets/comic-pages/${pose.id}-p${base}.webp`,
+      kind: 'step',
+      kicker: `Bước ${number}/${steps.length}`,
       text: `${step.title}. ${step.text}`,
       audioKey: stepAudioKey(pose, index),
       speech: `${step.title}. ${step.text}`,
-      alt: `${pose.title} - bước ${index + 1}`,
-    })),
-  ];
+      alt: `${pose.title} - bước ${number}`,
+      textBox: { x: 5, y: 3, w: 68, dropcap: true },
+      wash: true,
+    });
+    pages.push({
+      image: `./assets/comic-pages/${pose.id}-p${base + 1}.webp`,
+      kind: 'detail',
+      kicker: `Bước ${number}/${steps.length} · Nhìn kỹ`,
+      text: 'Bé nhìn kỹ hình này nhé!',
+      audioKey: 'comic-detail',
+      speech: 'Bé nhìn kỹ hình này và làm chậm lại nhé!',
+      alt: `${pose.title} - nhìn kỹ bước ${number}`,
+      textBox: { x: 8, y: 3, w: 84, align: 'center' },
+      wash: true,
+    });
+  });
+  pages.push({
+    image: `./assets/comic-pages/${pose.id}-p7.webp`,
+    kind: 'back',
+    kicker: 'Bé làm thử nhé',
+    title: 'Bé đã đọc hết truyện',
+    subtitle: 'Hãy thử làm theo ba bước hôm nay nhé!',
+    audioKey: 'comic-ending',
+    speech: 'Bé đã đọc hết truyện. Hãy thử làm theo ba bước hôm nay nhé!',
+    alt: pose.title,
+    textBox: { type: 'backcover', x: 8, y: 5, w: 84, align: 'center' },
+    wash: false,
+  });
+  return pages;
 }
 
-function renderComicPage() {
+function createComicPageText(page) {
+  const box = page && page.textBox;
+  if (!box) return null;
+  const el = document.createElement('div');
+  el.className = `page-text${box.type ? ` is-${box.type}` : ''}${box.type === 'backcover' ? ' is-cover' : ''}`;
+  el.style.left = `${box.x ?? 5}%`;
+  el.style.top = `${box.y ?? 4}%`;
+  el.style.width = `${box.w ?? 90}%`;
+  if (box.align) el.style.textAlign = box.align;
+  if (box.dropcap) el.classList.add('dropcap');
+
+  if (box.type === 'cover' || box.type === 'backcover') {
+    const kicker = document.createElement('span');
+    kicker.className = 'cover-kicker';
+    kicker.textContent = page.kicker || 'Truyện tranh Cơ thể khỏe';
+    const title = document.createElement('span');
+    title.className = 'cover-title';
+    title.textContent = page.title || '';
+    const sub = document.createElement('span');
+    sub.className = 'cover-sub';
+    sub.textContent = page.subtitle || '';
+    const age = document.createElement('span');
+    age.className = 'cover-age';
+    age.textContent = '2–8 tuổi';
+    el.append(kicker, title, sub, age);
+  } else {
+    el.textContent = page.text || '';
+  }
+  return el;
+}
+
+function syncComicPageUnits() {
+  document.querySelectorAll('#comicBook .book-page').forEach((el) => {
+    const width = el.getBoundingClientRect().width;
+    if (width > 0) el.style.setProperty('--u', `${width / 100}px`);
+  });
+}
+
+function getVisibleComicIndexes(idx) {
+  const pose = state.activeYoga;
+  if (!pose) return [idx];
+  const pages = getComicPages(pose);
+  const orientation = state.comicFlip && state.comicFlip.getOrientation
+    ? state.comicFlip.getOrientation()
+    : 'portrait';
+  if (orientation !== 'landscape') return [idx];
+  if (state.comicShowCover && idx === 0) return [idx];
+  if (idx + 1 < pages.length) return [idx, idx + 1];
+  return [idx];
+}
+
+function setComicReadingPage(idx) {
+  document.querySelectorAll('#comicBook .book-page').forEach((el) => {
+    el.classList.toggle('is-reading', idx !== null && idx !== undefined && Number(el.dataset.page) === idx);
+  });
+}
+
+function updateComicReaderUI() {
   const pose = state.activeYoga;
   if (!pose) return;
   const pages = getComicPages(pose);
-  const index = Math.max(0, Math.min(state.comicPage, pages.length - 1));
-  state.comicPage = index;
-  const page = pages[index];
-  $('#comicTitle').textContent = `${pose.emoji} ${pose.title}`;
-  $('#comicPage').textContent = `Trang ${index + 1}/${pages.length}`;
-  const image = $('#comicImage');
-  image.src = page.image;
-  image.alt = page.alt;
-  image.onerror = () => {
-    image.onerror = null;
-    image.src = page.fallback;
+  const visible = getVisibleComicIndexes(state.comicPage);
+  const first = visible[0] + 1;
+  const last = visible[visible.length - 1] + 1;
+  $('#comicReaderTitle').textContent = `${pose.emoji} ${pose.title}`;
+  $('#comicReaderCounter').textContent = visible.length > 1
+    ? `Trang ${first}-${last} / ${pages.length}`
+    : `Trang ${first} / ${pages.length}`;
+  $('#comicReaderProgressFill').style.width = `${(last / pages.length) * 100}%`;
+  $('#btnComicReaderPrev').disabled = state.comicPage === 0;
+  $('#btnComicReaderNext').disabled = visible[visible.length - 1] >= pages.length - 1;
+  $('#btnComicReaderAuto').textContent = state.comicAuto ? '⏹️ Dừng tự động' : '▶️ Tự động';
+  $('#btnComicReaderAuto').setAttribute('aria-pressed', String(state.comicAuto));
+  $('#btnComicReaderRead').textContent = state.comicSpeaking ? '⏹️ Dừng đọc' : '🔊 Đọc trang';
+}
+
+function stopComicSpeech() {
+  stopVoice();
+  state.comicSpeaking = false;
+  setComicReadingPage(null);
+  updateComicReaderUI();
+}
+
+function speakComicVisible() {
+  const pose = state.activeYoga;
+  if (!pose || !state.comicFlip) return;
+  if (state.comicSpeaking) return;
+  const pages = getComicPages(pose);
+  const visible = getVisibleComicIndexes(state.comicPage).filter((index) => index >= state.comicPage);
+  if (!visible.length) return;
+  state.comicSpeaking = true;
+  updateComicReaderUI();
+
+  const finish = () => {
+    state.comicSpeaking = false;
+    setComicReadingPage(null);
+    updateComicReaderUI();
+    if (!state.comicAuto || !state.comicFlip) return;
+    if (visible[visible.length - 1] >= pages.length - 1) {
+      state.comicAuto = false;
+      updateComicReaderUI();
+      return;
+    }
+    setTimeout(() => {
+      if (state.comicAuto && state.comicFlip) state.comicFlip.flipNext('top');
+    }, 450);
   };
-  $('#comicKicker').textContent = page.kicker;
-  $('#comicText').textContent = page.text;
-  $('#btnComicPrev').disabled = index === 0;
-  $('#btnComicNext').disabled = index === pages.length - 1;
-  $('#comicDots').innerHTML = pages
-    .map((_, i) => `<span class="comic-dot ${i === index ? 'active' : ''}"></span>`)
-    .join('');
+
+  const speakAt = (position) => {
+    if (position >= visible.length) {
+      finish();
+      return;
+    }
+    const page = pages[visible[position]];
+    if (!page) {
+      speakAt(position + 1);
+      return;
+    }
+    setComicReadingPage(visible[position]);
+    speakAudio(page.audioKey, page.speech, () => {
+      setComicReadingPage(null);
+      speakAt(position + 1);
+    });
+  };
+  speakAt(0);
+}
+
+function buildComicBook(pose) {
+  const stage = $('#comicReaderStage');
+  const wrap = $('.comic-reader-book-wrap');
+  if (state.comicFlip) {
+    try { state.comicFlip.destroy(); } catch (_) {}
+    state.comicFlip = null;
+  }
+  wrap.innerHTML = '<div id="comicBook"></div>';
+  const bookEl = $('#comicBook');
+  const pages = getComicPages(pose);
+  const pageEls = pages.map((page, index) => {
+    const el = document.createElement('div');
+    el.className = 'book-page';
+    el.dataset.page = String(index);
+    if (page.wash) el.classList.add('has-text-wash');
+    const img = document.createElement('img');
+    img.src = page.image;
+    img.alt = page.text || page.title || pose.title;
+    img.decoding = 'async';
+    img.draggable = false;
+    img.loading = index > 3 ? 'lazy' : 'eager';
+    el.appendChild(img);
+    const paper = document.createElement('div');
+    paper.className = 'page-paper';
+    el.appendChild(paper);
+    const gutter = document.createElement('div');
+    gutter.className = 'page-gutter';
+    el.appendChild(gutter);
+    const textEl = createComicPageText(page);
+    if (textEl) el.appendChild(textEl);
+    return el;
+  });
+
+  const landscape = window.innerWidth > window.innerHeight;
+  const showCover = !landscape;
+  state.comicShowCover = showCover;
+  const ratio = 460 / 640;
+  let maxHeight = Math.max(360, Math.min(940, stage.clientHeight - 24));
+  let maxWidth = maxHeight * ratio;
+  if (landscape) {
+    const half = Math.max(220, (stage.clientWidth - 50) / 2);
+    maxWidth = Math.min(maxWidth, half);
+    maxHeight = maxWidth / ratio;
+  } else {
+    maxWidth = Math.min(maxWidth, Math.max(240, stage.clientWidth - 24));
+    maxHeight = maxWidth / ratio;
+  }
+
+  const settings = {
+    width: 460,
+    height: 640,
+    size: 'stretch',
+    minWidth: 260,
+    minHeight: 360,
+    maxWidth,
+    maxHeight,
+    drawShadow: true,
+    maxShadowOpacity: 0.6,
+    flippingTime: 780,
+    showCover,
+    usePortrait: true,
+    mobileScrollSupport: true,
+    swipeDistance: 30,
+    clickEventForward: true,
+    useMouseEvents: true,
+    startZIndex: 1,
+    autoSize: true,
+    startPage: state.comicPage,
+  };
+  const PageFlip = window.St && window.St.PageFlip;
+  if (!PageFlip) {
+    showToast('Thiếu engine lật trang');
+    return;
+  }
+  const flip = new PageFlip(bookEl, settings);
+  flip.loadFromHTML(pageEls);
+  flip.on('flip', (event) => {
+    const idx = event.data !== undefined ? event.data : flip.getCurrentPageIndex();
+    state.comicPage = Math.max(0, Math.min(pages.length - 1, idx));
+    updateComicReaderUI();
+    syncComicPageUnits();
+    speakComicVisible();
+  });
+  flip.on('changeState', (event) => {
+    const value = event.data;
+    if (value === 'flipping' || value === 'user_fold') {
+      stopVoice();
+      state.comicSpeaking = false;
+      setComicReadingPage(null);
+      updateComicReaderUI();
+    }
+  });
+  state.comicFlip = flip;
+  setTimeout(() => {
+    try { flip.update(); } catch (_) {}
+    syncComicPageUnits();
+  }, 120);
 }
 
 function openComic(id) {
@@ -687,17 +926,39 @@ function openComic(id) {
   state.activeYoga = pose;
   state.comicPage = 0;
   state.stepIndex = 0;
+  state.comicAuto = false;
+  state.comicSpeaking = false;
   $('#yogaStage').hidden = true;
-  $('#comicStage').hidden = false;
-  renderComicPage();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.classList.add('comic-open');
+  const reader = $('#comicReader');
+  reader.hidden = false;
+  requestAnimationFrame(() => {
+    if (reader.hidden) return;
+    buildComicBook(pose);
+    updateComicReaderUI();
+    if (!state.comicSpeaking) speakComicVisible();
+  });
+}
+
+function closeComicReader() {
+  stopVoice();
+  state.comicAuto = false;
+  state.comicSpeaking = false;
+  if (state.comicFlip) {
+    try { state.comicFlip.destroy(); } catch (_) {}
+    state.comicFlip = null;
+  }
+  $('#comicReader').hidden = true;
+  document.body.classList.remove('comic-open');
+  state.comicPage = 0;
 }
 
 function openPracticeFromComic() {
   if (!state.activeYoga) return;
-  stopVoice();
+  const pose = state.activeYoga;
+  closeComicReader();
+  state.activeYoga = pose;
   state.stepIndex = 0;
-  $('#comicStage').hidden = true;
   $('#yogaStage').hidden = false;
   renderActiveStep();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -711,7 +972,7 @@ function openYoga(id) {
   stopVoice();
   state.activeYoga = pose;
   state.stepIndex = 0;
-  $('#comicStage').hidden = true;
+  if (!$('#comicReader').hidden) closeComicReader();
   $('#yogaStage').hidden = false;
   renderActiveStep();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -773,38 +1034,57 @@ function bindEvents() {
     $('#yogaStage').hidden = true;
   });
 
-  $('#btnCloseComic').addEventListener('click', () => {
-    stopVoice();
-    $('#comicStage').hidden = true;
+  $('#btnComicReaderBack').addEventListener('click', closeComicReader);
+  $('#btnComicReaderPractice').addEventListener('click', openPracticeFromComic);
+
+  $('#btnComicReaderPrev').addEventListener('click', () => {
+    if (!state.comicFlip || state.comicPage <= 0) return;
+    stopComicSpeech();
+    state.comicFlip.flipPrev('top');
   });
 
-  $('#btnComicPrev').addEventListener('click', () => {
-    if (!state.activeYoga || state.comicPage <= 0) return;
-    stopVoice();
-    state.comicPage -= 1;
-    renderComicPage();
-  });
-
-  $('#btnComicNext').addEventListener('click', () => {
-    if (!state.activeYoga) return;
+  $('#btnComicReaderNext').addEventListener('click', () => {
+    if (!state.comicFlip) return;
     const pages = getComicPages(state.activeYoga);
     if (state.comicPage >= pages.length - 1) return;
-    stopVoice();
-    state.comicPage += 1;
-    renderComicPage();
+    stopComicSpeech();
+    state.comicFlip.flipNext('top');
   });
 
-  $('#btnComicRead').addEventListener('click', () => {
+  $('#btnComicReaderRead').addEventListener('click', () => {
     if (!state.activeYoga) return;
-    const pages = getComicPages(state.activeYoga);
-    const page = pages[Math.max(0, Math.min(state.comicPage, pages.length - 1))];
-    if (page) speakAudio(page.audioKey, page.speech);
+    if (state.comicSpeaking) {
+      stopComicSpeech();
+    } else {
+      stopComicSpeech();
+      speakComicVisible();
+    }
   });
 
-  $('#btnComicPractice').addEventListener('click', openPracticeFromComic);
+  $('#btnComicReaderAuto').addEventListener('click', () => {
+    if (!state.activeYoga) return;
+    state.comicAuto = !state.comicAuto;
+    if (state.comicAuto) {
+      stopComicSpeech();
+      speakComicVisible();
+    } else {
+      stopComicSpeech();
+    }
+  });
 
   $('#btnYogaComic').addEventListener('click', () => {
     if (state.activeYoga) openComic(state.activeYoga.id);
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.comicFlip && !$('#comicReader').hidden) {
+      try { state.comicFlip.update(); } catch (_) {}
+      syncComicPageUnits();
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('#comicReader').hidden) closeComicReader();
   });
 
   $('#btnSpeakYoga').addEventListener('click', () => {
